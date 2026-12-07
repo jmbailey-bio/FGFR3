@@ -4,12 +4,13 @@ erdafitinib,Urothelial_Bladder_Only,314,207,70.0,12.0,183,73,71.5,36.3,61,19.43,
 erdafitinib,Cholangiocarcinoma_Biliary_Only,18,14,58.0,18.2,6,11,35.3,33.3,2,11.11,8,44.44,1
 pemigatinib,Global,744,100,55.5,25.0,103,145,41.5,73.0,113,15.19,177,23.79,12
 pemigatinib,Urothelial_Bladder_Only,9,1,61.0,0.0,0,0,0.0,44.4,1,11.11,3,33.33,0
-pemigatinib,Cholangiocarcinoma_Biliary_Only,440,52,55.5,21.5,69,97,41.6,80.0,60,13.64,132,30.0,6
+pemigatinib,Cholangiocarcinoma_Biliary_Only,442,53,55.0,21.0,69,98,41.3,79.9,62,14.03,133,30.09,7
 futibatinib,Global,180,155,63.0,16.0,78,100,43.8,80.0,33,18.33,63,35.0,3
 futibatinib,Urothelial_Bladder_Only,3,3,66.0,5.5,3,0,100.0,0.0,1,33.33,2,66.67,0
-futibatinib,Cholangiocarcinoma_Biliary_Only,106,96,63.5,16.0,41,64,39.0,79.2,20,18.87,36,33.96,3
+futibatinib,Cholangiocarcinoma_Biliary_Only,107,97,64.0,16.0,41,65,38.7,79.4,20,18.69,37,34.58,3
 infigratinib,Global,62,36,59.5,23.5,19,33,36.5,75.8,11,17.74,29,46.77,1
 infigratinib,Urothelial_Bladder_Only,2,0,,,1,0,100.0,50.0,0,0.0,1,50.0,0
-infigratinib,Cholangiocarcinoma_Biliary_Only,40,23,66.0,16.5,8,26,23.5,80.0,5,12.5,21,52.5,0
+infigratinib,Cholangiocarcinoma_Biliary_Only,41,24,66.0,16.2,8,27,22.9,80.5,6,14.63,21,51.22,0
 enfortumab_vedotin,Global,6104,4629,73.0,14.0,4417,1428,75.6,29.8,1124,18.41,2074,33.98,258
 enfortumab_vedotin,Urothelial_Bladder_Only,4194,3531,73.0,13.0,3088,960,76.3,21.2,786,18.74,1579,37.65,223
+enfortumab_vedotin,Cholangiocarcinoma_Biliary_Only,2,2,64.0,2.0,0,2,0.0,100.0,1,50.0,1,50.0,1

@@ -1,51 +1,51 @@
-ddi_contrast,stratum,comed_key,endpoint,n_exposed,n_unexposed,exp_events,exp_rate_pct,unexp_events,unexp_rate_pct,or_val,ci_lo,ci_hi,fisher_p,ther_both_complete_n,ther_overlap_complete_n,ther_both_start_only_n,ther_start_within_30d_n,bh_q
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,hyperphosphatemia,9,1105,1,11.11,72,6.52,1.79,0.22,14.54,0.4578737241774249,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,strict_rped_csr,9,1105,0,0.0,58,5.25,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,nail_onycholysis,9,1105,1,11.11,166,15.02,0.71,0.09,5.69,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,stomatitis_mucositis,9,1105,1,11.11,137,12.4,0.88,0.11,7.12,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,strict_ppe_hand_foot,9,1105,1,11.11,49,4.43,2.69,0.33,21.97,0.33954237699848283,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,renal_aki,9,1105,0,0.0,32,2.9,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,electrolyte_hyponatremia,9,1105,0,0.0,15,1.36,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,DEATH,9,1105,0,0.0,320,28.96,,,,0.0667690319045057,0,0,1,0,0.33384515952252847
-Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,HOSP,9,1105,6,66.67,219,19.82,8.09,2.01,32.61,0.0031032637951105882,0,0,1,0,0.0775815948777647
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,hyperphosphatemia,4,1110,0,0.0,73,6.58,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,strict_rped_csr,4,1110,0,0.0,58,5.23,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,nail_onycholysis,4,1110,0,0.0,167,15.05,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,stomatitis_mucositis,4,1110,0,0.0,138,12.43,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,renal_aki,4,1110,0,0.0,32,2.88,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,DEATH,4,1110,0,0.0,320,28.83,,,,0.5832941095076387,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,hyperphosphatemia,5,309,1,20.0,20,6.47,3.61,0.39,33.86,0.2941886482630293,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,strict_rped_csr,5,309,0,0.0,29,9.39,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,nail_onycholysis,5,309,1,20.0,68,22.01,0.89,0.1,8.06,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,stomatitis_mucositis,5,309,1,20.0,59,19.09,1.06,0.12,9.65,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,renal_aki,5,309,0,0.0,19,6.15,,,,1.0,0,0,1,0,1.0
-Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,DEATH,5,309,0,0.0,61,19.74,,,,0.5872529585376576,0,0,1,0,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,hyperphosphatemia,17,1097,0,0.0,73,6.65,,,,0.6207674338904456,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,soft_tissue_calcification,17,1097,0,0.0,8,0.73,,,,1.0,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,strict_rped_csr,17,1097,1,5.88,57,5.2,1.14,0.15,8.75,0.5997821932876832,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,nail_onycholysis,17,1097,1,5.88,166,15.13,0.35,0.05,2.66,0.4934935771710349,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,stomatitis_mucositis,17,1097,2,11.76,136,12.4,0.94,0.21,4.17,1.0,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,renal_aki,17,1097,1,5.88,31,2.83,2.15,0.28,16.72,0.39294052179673866,6,5,11,7,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,hyperphosphatemia,7,307,0,0.0,21,6.84,,,,1.0,3,2,4,3,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,strict_rped_csr,7,307,1,14.29,28,9.12,1.66,0.19,14.29,0.496026802784101,3,2,4,3,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,nail_onycholysis,7,307,1,14.29,68,22.15,0.59,0.07,4.95,1.0,3,2,4,3,1.0
-Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,stomatitis_mucositis,7,307,2,28.57,58,18.89,1.72,0.33,9.07,0.6222910395391994,3,2,4,3,1.0
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,ppe_hand_foot_skin,10,1104,4,40.0,90,8.15,7.51,2.08,27.11,0.0067252768516406,1,1,1,1,0.11208794752734333
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,severe_cutaneous_scar,10,1104,1,10.0,8,0.72,15.22,1.72,134.65,0.07822024776288841,1,1,1,1,0.35554658074040185
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,broad_ocular_visual,10,1104,4,40.0,144,13.04,4.44,1.24,15.94,0.03296238442866626,1,1,1,1,0.23314581940299836
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,neuropathy_hyperglycemia_ev,10,1104,4,40.0,16,1.45,45.33,11.66,176.28,1.486901627809251e-05,1,1,1,1,0.0007434508139046255
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,hyperphosphatemia,10,1104,3,30.0,70,6.34,6.33,1.6,25.01,0.02320905223470541,1,1,1,1,0.19340876862254508
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,renal_aki,10,1104,0,0.0,32,2.9,,,,1.0,1,1,1,1,1.0
-Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,DEATH,10,1104,2,20.0,318,28.8,0.62,0.13,2.93,0.7329969750245381,1,1,1,1,1.0
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,ild_pneumonitis,11,1103,0,0.0,8,0.73,,,,1.0,0,0,1,0,1.0
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,hepatotoxicity_dili,11,1103,0,0.0,30,2.72,,,,1.0,0,0,1,0,1.0
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,ppe_hand_foot_skin,11,1103,3,27.27,91,8.25,4.17,1.09,15.99,0.05836577220041594,0,0,1,0,0.32425429000231076
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,hyperphosphatemia,11,1103,2,18.18,71,6.44,3.23,0.68,15.23,0.1588990288428112,0,0,1,0,0.6111501109338893
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,strict_rped_csr,11,1103,0,0.0,58,5.26,,,,1.0,0,0,1,0,1.0
-Erda_PS + ICI (Sequencing/Co-rep),Global,ici,DEATH,11,1103,2,18.18,318,28.83,0.55,0.12,2.55,0.7382874561579968,0,0,1,0,1.0
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,hyperphosphatemia,47,1067,4,8.51,69,6.47,1.35,0.47,3.86,0.5427644701387145,1,1,4,0,1.0
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,strict_rped_csr,47,1067,3,6.38,55,5.15,1.25,0.38,4.17,0.7315733352454207,1,1,4,0,1.0
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,nail_onycholysis,47,1067,14,29.79,153,14.34,2.53,1.33,4.85,0.010165220432686282,1,1,4,0,0.12706525540857852
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,stomatitis_mucositis,47,1067,11,23.4,127,11.9,2.26,1.12,4.56,0.03730333110447974,1,1,4,0,0.23314581940299836
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,renal_aki,47,1067,3,6.38,29,2.72,2.44,0.72,8.32,0.14875251828209124,1,1,4,0,0.6111501109338893
-Erda_PS + Statin (Negative Control),Global,statin_negctrl,DEATH,47,1067,6,12.77,314,29.43,0.35,0.15,0.83,0.012822726676025105,1,1,4,0,0.12822726676025104
+ddi_contrast,stratum,comed_key,endpoint,n_exposed,n_unexposed,exp_events,exp_rate_pct,unexp_events,unexp_rate_pct,or_val,ci_lo,ci_hi,fisher_p,ther_both_complete_n,ther_overlap_complete_n,ther_both_start_only_n,ther_start_within_30d_n,ther_comed_prior_gt30d_n,ther_comed_after_gt30d_n,bh_q
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,hyperphosphatemia,9,1105,1,11.11,72,6.52,1.79,0.22,14.54,0.4578737241774249,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,strict_rped_csr,9,1105,0,0.0,58,5.25,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,nail_onycholysis,9,1105,1,11.11,166,15.02,0.71,0.09,5.69,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,stomatitis_mucositis,9,1105,1,11.11,137,12.4,0.88,0.11,7.12,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,strict_ppe_hand_foot,9,1105,1,11.11,49,4.43,2.69,0.33,21.97,0.33954237699848283,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,renal_aki,9,1105,0,0.0,32,2.9,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,electrolyte_hyponatremia,9,1105,0,0.0,15,1.36,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,DEATH,9,1105,0,0.0,320,28.96,,,,0.0667690319045057,0,0,1,0,0,1,0.33384515952252847
+Erda_PS + CYP2C9_3A4_Inhibitor,Global,cyp2c9_3a4_inhibitor,HOSP,9,1105,6,66.67,219,19.82,8.09,2.01,32.61,0.0031032637951105882,0,0,1,0,0,1,0.0775815948777647
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,hyperphosphatemia,4,1110,0,0.0,73,6.58,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,strict_rped_csr,4,1110,0,0.0,58,5.23,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,nail_onycholysis,4,1110,0,0.0,167,15.05,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,stomatitis_mucositis,4,1110,0,0.0,138,12.43,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,renal_aki,4,1110,0,0.0,32,2.88,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_Inhibitor_Strict,Global,cyp2c9_inhibitor,DEATH,4,1110,0,0.0,320,28.83,,,,0.5832941095076387,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,hyperphosphatemia,5,309,1,20.0,20,6.47,3.61,0.39,33.86,0.2941886482630293,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,strict_rped_csr,5,309,0,0.0,29,9.39,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,nail_onycholysis,5,309,1,20.0,68,22.01,0.89,0.1,8.06,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,stomatitis_mucositis,5,309,1,20.0,59,19.09,1.06,0.12,9.65,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,renal_aki,5,309,0,0.0,19,6.15,,,,1.0,0,0,1,0,0,1,1.0
+Erda_PS + CYP2C9_3A4_Inhibitor,Urothelial_Bladder_Only,cyp2c9_3a4_inhibitor,DEATH,5,309,0,0.0,61,19.74,,,,0.5872529585376576,0,0,1,0,0,1,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,hyperphosphatemia,17,1097,0,0.0,73,6.65,,,,0.6207674338904456,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,soft_tissue_calcification,17,1097,0,0.0,8,0.73,,,,1.0,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,strict_rped_csr,17,1097,1,5.88,57,5.2,1.14,0.15,8.75,0.5997821932876832,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,nail_onycholysis,17,1097,1,5.88,166,15.13,0.35,0.05,2.66,0.4934935771710349,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,stomatitis_mucositis,17,1097,2,11.76,136,12.4,0.94,0.21,4.17,1.0,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Global,phosphate_binder,renal_aki,17,1097,1,5.88,31,2.83,2.15,0.28,16.72,0.39294052179673866,6,5,11,7,0,4,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,hyperphosphatemia,7,307,0,0.0,21,6.84,,,,1.0,3,2,4,3,0,1,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,strict_rped_csr,7,307,1,14.29,28,9.12,1.66,0.19,14.29,0.496026802784101,3,2,4,3,0,1,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,nail_onycholysis,7,307,1,14.29,68,22.15,0.59,0.07,4.95,1.0,3,2,4,3,0,1,1.0
+Erda_PS + Phosphate_Binder (Protopathic PosCtrl),Urothelial_Bladder_Only,phosphate_binder,stomatitis_mucositis,7,307,2,28.57,58,18.89,1.72,0.33,9.07,0.6222910395391994,3,2,4,3,0,1,1.0
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,ppe_hand_foot_skin,10,1104,4,40.0,90,8.15,7.51,2.08,27.11,0.0067252768516406,1,1,1,1,0,0,0.11208794752734333
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,severe_cutaneous_scar,10,1104,1,10.0,8,0.72,15.22,1.72,134.65,0.07822024776288841,1,1,1,1,0,0,0.35554658074040185
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,broad_ocular_visual,10,1104,4,40.0,144,13.04,4.44,1.24,15.94,0.03296238442866626,1,1,1,1,0,0,0.23314581940299836
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,neuropathy_hyperglycemia_ev,10,1104,4,40.0,16,1.45,45.33,11.66,176.28,1.486901627809251e-05,1,1,1,1,0,0,0.0007434508139046255
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,hyperphosphatemia,10,1104,3,30.0,70,6.34,6.33,1.6,25.01,0.02320905223470541,1,1,1,1,0,0,0.19340876862254508
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,renal_aki,10,1104,0,0.0,32,2.9,,,,1.0,1,1,1,1,0,0,1.0
+Erda_PS + Enfortumab_Vedotin (Sequencing/Co-rep),Global,ev_comed,DEATH,10,1104,2,20.0,318,28.8,0.62,0.13,2.93,0.7329969750245381,1,1,1,1,0,0,1.0
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,ild_pneumonitis,11,1103,0,0.0,8,0.73,,,,1.0,0,0,1,0,1,0,1.0
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,hepatotoxicity_dili,11,1103,0,0.0,30,2.72,,,,1.0,0,0,1,0,1,0,1.0
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,ppe_hand_foot_skin,11,1103,3,27.27,91,8.25,4.17,1.09,15.99,0.05836577220041594,0,0,1,0,1,0,0.32425429000231076
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,hyperphosphatemia,11,1103,2,18.18,71,6.44,3.23,0.68,15.23,0.1588990288428112,0,0,1,0,1,0,0.6111501109338893
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,strict_rped_csr,11,1103,0,0.0,58,5.26,,,,1.0,0,0,1,0,1,0,1.0
+Erda_PS + ICI (Sequencing/Co-rep),Global,ici,DEATH,11,1103,2,18.18,318,28.83,0.55,0.12,2.55,0.7382874561579968,0,0,1,0,1,0,1.0
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,hyperphosphatemia,47,1067,4,8.51,69,6.47,1.35,0.47,3.86,0.5427644701387145,1,1,4,0,4,0,1.0
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,strict_rped_csr,47,1067,3,6.38,55,5.15,1.25,0.38,4.17,0.7315733352454207,1,1,4,0,4,0,1.0
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,nail_onycholysis,47,1067,14,29.79,153,14.34,2.53,1.33,4.85,0.010165220432686282,1,1,4,0,4,0,0.12706525540857852
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,stomatitis_mucositis,47,1067,11,23.4,127,11.9,2.26,1.12,4.56,0.03730333110447974,1,1,4,0,4,0,0.23314581940299836
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,renal_aki,47,1067,3,6.38,29,2.72,2.44,0.72,8.32,0.14875251828209124,1,1,4,0,4,0,0.6111501109338893
+Erda_PS + Statin (Negative Control),Global,statin_negctrl,DEATH,47,1067,6,12.77,314,29.43,0.35,0.15,0.83,0.012822726676025105,1,1,4,0,4,0,0.12822726676025104

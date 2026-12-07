@@ -526,35 +526,20 @@ def render_protac_2d(smiles: str, w_px: int = 1050, h_px: int = 355) -> Image.Im
         c2 = atom_cols.get(b.GetEndAtomIdx())
         bond_cols[b.GetIdx()] = c1 if (c1 == c2 and c1 is not None) else (0.99, 0.95, 0.83)
 
-    # Layer 1: Pastel domain highlight halos at exact uniform bond scale
-    d_bg = rdMolDraw2D.MolDraw2DCairo(w_px, h_px)
-    ob = d_bg.drawOptions()
-    ob.fixedBondLength = 29
-    ob.fixedFontSize = 26
-    ob.bondLineWidth = 2.6
-    ob.padding = 0.07
-    ob.continuousHighlight = False
-    ob.circleAtoms = True
-    ob.fillHighlights = True
-    d_bg.DrawMolecule(
-        mol,
-        highlightAtoms=list(atom_cols.keys()),
-        highlightAtomColors=atom_cols,
-        highlightBonds=list(bond_cols.keys()),
-        highlightBondColors=bond_cols,
-    )
-    d_bg.FinishDrawing()
-    bg = Image.open(io.BytesIO(d_bg.GetDrawingText())).convert("RGBA")
-
-    # Layer 2: Transparent foreground with WCAG-AA dark CPK heteroatom colors (>=5.5:1 on all pastel halos)
-    d_fg = rdMolDraw2D.MolDraw2DCairo(w_px, h_px)
-    of = d_fg.drawOptions()
-    of.fixedBondLength = 29
-    of.fixedFontSize = 26
-    of.bondLineWidth = 2.6
-    of.padding = 0.07
-    of.setBackgroundColour((1.0, 1.0, 1.0, 0.0))
-    of.updateAtomPalette({
+    # Single-pass RDKit Cairo rendering: pastel atom-domain halos (NO bond color override, keeping
+    # crisp dark charcoal covalent bonds!) + WCAG-AA dark CPK heteroatom palette in one unified
+    # coordinate frame (0.00 px alignment offset; >= 6.0 pt effective atom labels in PDF).
+    drawer = rdMolDraw2D.MolDraw2DCairo(w_px, h_px)
+    opts = drawer.drawOptions()
+    opts.fixedBondLength = 30
+    opts.fixedFontSize = 32
+    opts.bondLineWidth = 2.6
+    opts.padding = 0.06
+    opts.continuousHighlight = False
+    opts.circleAtoms = True
+    opts.fillHighlights = True
+    opts.highlightRadius = 0.42
+    opts.updateAtomPalette({
         6: (0.08, 0.08, 0.10, 1.0),
         7: (0.04, 0.16, 0.60, 1.0),   # deep navy N
         8: (0.68, 0.05, 0.05, 1.0),   # deep crimson O
@@ -563,11 +548,14 @@ def render_protac_2d(smiles: str, w_px: int = 1050, h_px: int = 355) -> Image.Im
         17: (0.02, 0.40, 0.15, 1.0),  # deep forest Cl
         35: (0.50, 0.14, 0.04, 1.0),
     })
-    d_fg.DrawMolecule(mol)
-    d_fg.FinishDrawing()
-    fg = Image.open(io.BytesIO(d_fg.GetDrawingText())).convert("RGBA")
-
-    return Image.alpha_composite(bg, fg).convert("RGB")
+    drawer.DrawMolecule(
+        mol,
+        highlightAtoms=list(atom_cols.keys()),
+        highlightAtomColors=atom_cols,
+        highlightBonds=[],
+    )
+    drawer.FinishDrawing()
+    return Image.open(io.BytesIO(drawer.GetDrawingText())).convert("RGB")
 
 
 def make_fig4_structure_protac() -> None:

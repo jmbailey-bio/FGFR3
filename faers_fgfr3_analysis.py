@@ -112,7 +112,7 @@ UROTHELIAL_EXCLUDE_RE = re.compile(
     r"HEAD AND NECK|BENIGN|CYSTITIS|OVERACTIVE BLADDER|BLADDER PAIN|URINARY INCONTINENCE|"
     r"NEUROGENIC BLADDER|BLADDER OUTLET|INTERSTITIAL CYSTITIS|TOXICITY ATTENUATION|"
     r"HAEMORRHAGE|HEMORRHAGE|SUSPENSION|ATONIC|HYPOTONIC|RUPTURE|POLYP|PROLAPSE|DIVERTICULUM|"
-    r"CALCULUS|FISTULA|ATROPHY|ABSCESS|VARICES|OPERATION|PROCEDURE|METASTASES TO (BLADDER|URINARY BLADDER))"
+    r"CALCULUS|FISTULA|ATROPHY|ABSCESS|VARICES|OPERATION|PROCEDURE|SURGERY|METASTASES TO (BLADDER|URINARY BLADDER))"
 )
 
 BILIARY_INCLUDE_RE = re.compile(
@@ -123,7 +123,7 @@ BILIARY_INCLUDE_RE = re.compile(
     r"AMPULLARY (CANCER|CARCINOMA|ADENOCARCINOMA|NEOPLASM)|KLATSKIN)"
 )
 BILIARY_EXCLUDE_RE = re.compile(
-    r"(UROTHELIAL|BLADDER CANCER|BLADDER CARCINOMA|TRANSITIONAL CELL|"
+    r"(UROTHELIAL|\bBLADDER CANCER|\bBLADDER CARCINOMA|URETERIC CANCER|TRANSITIONAL CELL|"
     r"HEPATOCELLULAR|HEPATOBILIARY|NON[- ]?SMALL CELL LUNG|LUNG CANCER|\bNSCLC\b|\bSCLC\b|"
     r"RENAL CELL|PROSTATE CANCER|BREAST CANCER|COLORECTAL|COLON CANCER|RECTAL CANCER|"
     r"GASTRIC CANCER|PANCREATIC|MELANOMA|OVARIAN|ENDOMETRIAL|THYROID CANCER|"
@@ -946,6 +946,8 @@ def main() -> None:
         n_overlap_complete = 0
         n_both_start_only = 0
         n_start_within_30d = 0
+        n_comed_prior_gt30d = 0
+        n_comed_after_gt30d = 0
         for p in pids:
             tmap = focal_ther.get(p, {})
             eseqs = drug_ps_seqs[p].get("erdafitinib", set())
@@ -959,30 +961,32 @@ def main() -> None:
                 n_both_complete += 1
                 if any(max(es, cs) <= min(ee, ce) for es, ee in e_comp for cs, ce in c_comp):
                     n_overlap_complete += 1
-            # Start-only denominator (both drugs have start_dt)
+            # Start-only denominator (both drugs have start_dt) — signed delta = comed_start - erda_start
             e_st = [s for s, _ in e_dates if s is not None]
             c_st = [s for s, _ in c_dates if s is not None]
             if e_st and c_st:
                 n_both_start_only += 1
-                # Check if starts are within 30 calendar days
-                hit30 = False
+                deltas = []
                 for es in e_st:
-                    d1 = dt.date(es // 10000, (es // 100) % 100, es % 100)
+                    d_erda = dt.date(es // 10000, (es // 100) % 100, es % 100)
                     for cs in c_st:
-                        d2 = dt.date(cs // 10000, (cs // 100) % 100, cs % 100)
-                        if abs((d1 - d2).days) <= 30:
-                            hit30 = True
-                            break
-                    if hit30:
-                        break
-                if hit30:
+                        d_comed = dt.date(cs // 10000, (cs // 100) % 100, cs % 100)
+                        deltas.append((d_comed - d_erda).days)
+                min_abs_delta = min(deltas, key=abs)
+                if abs(min_abs_delta) <= 30:
                     n_start_within_30d += 1
+                elif min_abs_delta < -30:
+                    n_comed_prior_gt30d += 1
+                else:
+                    n_comed_after_gt30d += 1
         return {
             "n_co_cases": n_total,
             "ther_both_complete_n": n_both_complete,
             "ther_overlap_complete_n": n_overlap_complete,
             "ther_both_start_only_n": n_both_start_only,
             "ther_start_within_30d_n": n_start_within_30d,
+            "ther_comed_prior_gt30d_n": n_comed_prior_gt30d,
+            "ther_comed_after_gt30d_n": n_comed_after_gt30d,
         }
 
     ddi_rows = []
@@ -1048,6 +1052,8 @@ def main() -> None:
                     "ther_overlap_complete_n": th["ther_overlap_complete_n"],
                     "ther_both_start_only_n": th["ther_both_start_only_n"],
                     "ther_start_within_30d_n": th["ther_start_within_30d_n"],
+                    "ther_comed_prior_gt30d_n": th["ther_comed_prior_gt30d_n"],
+                    "ther_comed_after_gt30d_n": th["ther_comed_after_gt30d_n"],
                 }
             )
     ddi_df = pd.DataFrame(ddi_rows)

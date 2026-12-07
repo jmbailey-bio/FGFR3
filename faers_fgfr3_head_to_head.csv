@@ -6,7 +6,7 @@ Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,stomatitis_mucositis,0,314,4194,60,19.11,210,5.01,4.48,3.27,6.13,4.1456320586273034e-17,2.8190297998665663e-16
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,strict_ppe_hand_foot,0,314,4194,21,6.69,99,2.36,2.96,1.82,4.82,6.297528237107617e-05,0.0002379066222907322
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,severe_cutaneous_scar,0,314,4194,3,0.96,201,4.79,0.19,0.06,0.6,0.00037255309993306505,0.001266680539772421
-Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,electrolyte_hyponatremia,0,314,4194,7,2.23,68,1.62,1.38,0.63,3.04,0.3624802830838241,0.4365530532962927
+Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,electrolyte_hyponatremia,0,314,4194,7,2.23,68,1.62,1.38,0.63,3.04,0.3624802830838241,0.4249768836155179
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,renal_aki,0,314,4194,19,6.05,212,5.05,1.21,0.75,1.96,0.42559723730375687,0.46678406672024947
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,neuropathy_hyperglycemia_ev,0,314,4194,11,3.5,691,16.48,0.18,0.1,0.34,2.4568957348904363e-12,1.3922409164379138e-11
 Erdafitinib_vs_EnfortumabVedotin,Urothelial_Bladder_Only,erdafitinib,enfortumab_vedotin,ild_pneumonitis,0,314,4194,6,1.91,158,3.77,0.5,0.22,1.13,0.11547040790262375,0.17069538559518294
@@ -16,7 +16,7 @@ Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,strict_rped_csr,0,1114
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,dry_eye_keratitis,0,1114,744,74,6.64,38,5.11,1.32,0.88,1.98,0.19605523022957264,0.25637991645405656
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,nail_onycholysis,0,1114,744,167,14.99,76,10.22,1.55,1.16,2.07,0.003123859829798612,0.008170094939473294
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,stomatitis_mucositis,0,1114,744,138,12.39,83,11.16,1.13,0.84,1.5,0.46466798222105865,0.4937097311098748
-Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,strict_ppe_hand_foot,0,1114,744,50,4.49,42,5.65,0.79,0.52,1.2,0.27595064810681835,0.3474934087271046
+Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,strict_ppe_hand_foot,0,1114,744,50,4.49,42,5.65,0.79,0.52,1.2,0.27595064810681835,0.33508292984399374
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,electrolyte_hyponatremia,0,1114,744,15,1.35,17,2.28,0.58,0.29,1.18,0.14629040884000125,0.2072447458566684
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,renal_aki,0,1114,744,32,2.87,34,4.57,0.62,0.38,1.01,0.05581587149770344,0.10542997949566205
 Erdafitinib_vs_Pemigatinib,Global,erdafitinib,pemigatinib,hepatotoxicity_dili,0,1114,744,30,2.69,25,3.36,0.8,0.46,1.36,0.40579519048003465,0.4599012158773726
@@ -27,9 +27,9 @@ Erdafitinib_vs_Futibatinib,Global,erdafitinib,futibatinib,stomatitis_mucositis,0
 Erdafitinib_vs_Futibatinib,Global,erdafitinib,futibatinib,strict_ppe_hand_foot,0,1114,180,50,4.49,21,11.67,0.36,0.21,0.61,0.0005518618087010123,0.0017057546814394924
 Erdafitinib_vs_Futibatinib,Global,erdafitinib,futibatinib,electrolyte_hyponatremia,0,1114,180,15,1.35,5,2.78,0.48,0.17,1.33,0.18190903428975766,0.2473962866340704
 Erdafitinib_vs_Futibatinib,Global,erdafitinib,futibatinib,hepatotoxicity_dili,0,1114,180,30,2.69,12,6.67,0.39,0.19,0.77,0.010587788265794155,0.02571320007407152
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,hyperphosphatemia,0,440,106,53,12.05,33,31.13,0.3,0.18,0.5,9.49604033882792e-06,4.0358171440018664e-05
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,strict_rped_csr,0,440,106,16,3.64,2,1.89,1.96,0.44,8.67,0.54705584217387,0.5636332919367146
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,nail_onycholysis,0,440,106,53,12.05,26,24.53,0.42,0.25,0.71,0.001911710786047751,0.005416513893801961
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,stomatitis_mucositis,0,440,106,66,15.0,20,18.87,0.76,0.44,1.32,0.37235407487036726,0.4365530532962927
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,electrolyte_hyponatremia,0,440,106,12,2.73,3,2.83,0.96,0.27,3.47,1.0,1.0
-Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,hepatotoxicity_dili,0,440,106,15,3.41,8,7.55,0.43,0.18,1.05,0.10010348269195046,0.16207230531077693
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,hyperphosphatemia,0,442,107,53,11.99,33,30.84,0.31,0.19,0.5,9.882593736558558e-06,4.2001023380373877e-05
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,strict_rped_csr,0,442,107,16,3.62,2,1.87,1.97,0.45,8.71,0.5471715207267926,0.5637524759003318
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,nail_onycholysis,0,442,107,53,11.99,26,24.3,0.42,0.25,0.72,0.0019938414981121103,0.005649217577984312
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,stomatitis_mucositis,0,442,107,66,14.93,21,19.63,0.72,0.42,1.24,0.23942848891419677,0.3015025415956552
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,electrolyte_hyponatremia,0,442,107,12,2.71,3,2.8,0.97,0.27,3.49,1.0,1.0
+Pemigatinib_vs_Futibatinib,Cholangiocarcinoma_Biliary_Only,pemigatinib,futibatinib,hepatotoxicity_dili,0,442,107,15,3.39,8,7.48,0.43,0.18,1.05,0.10057620229050801,0.16283766085129867

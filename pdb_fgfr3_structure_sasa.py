@@ -31,7 +31,7 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 STRUCTURES: list[dict[str, Any]] = [
     {"pdb": "9CD7", "lig": "A1AV2", "isoform": "FGFR3", "offset": 0, "drug_label": "Dabogratinib (TYRA-300)", "genotype": "K650E/C482A/C582S", "res": 2.53, "pmid": "39258897", "mode": "FGFR3-selective Type-I (clinical)"},
     {"pdb": "9CD5", "lig": "A1AV2", "isoform": "FGFR1", "offset": 6, "drug_label": "Dabogratinib (FGFR1 soak)", "genotype": "C488A/C584S", "res": 2.94, "pmid": "39258897", "mode": "FGFR1 selectivity comparator"},
-    {"pdb": "12WW", "lig": "A1DC5", "isoform": "FGFR3", "offset": 0, "drug_label": "Vepugratinib (LOXO-435)", "genotype": "C482A/C582S", "res": 2.04, "pmid": "43018585", "mode": "FGFR3-selective Type-I (clinical)"},
+    {"pdb": "12WW", "lig": "A1DC5", "isoform": "FGFR3", "offset": 0, "drug_label": "Vepugratinib (LOXO-435)", "genotype": "K650E/C482A (WT Cys582; 1.766 A Cys582 SG-A1DC5 C21 cov. adduct)", "res": 2.04, "pmid": "43018585", "mode": "FGFR3-selective Type-I (clinical; Cys582 cov. adduct in crystal)"},
     {"pdb": "8UDV", "lig": "WIQ",   "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 17 (FGFR3 V555M)", "genotype": "V555M (del572-585->SG)", "res": 2.35, "pmid": "38267212", "mode": "Covalent Cys482 V555M-active"},
     {"pdb": "8UDU", "lig": "WIQ",   "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 17 (FGFR3 WT)", "genotype": "WT (del572-585->SG)", "res": 1.74, "pmid": "38267212", "mode": "Covalent Cys482 WT comparator"},
     {"pdb": "8UDT", "lig": "WGF",   "isoform": "FGFR3", "offset": 0, "drug_label": "KIN-3248 / Resigratinib", "genotype": "WT (del572-585->SG)", "res": 2.83, "pmid": "38267212", "mode": "Covalent Cys482 pan-FGFR (clinical)"},
