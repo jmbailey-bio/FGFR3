@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Atomic-Resolution 3D Structural Biology (16 X-Ray Crystal Structures, 1.40-2.94 A),
-Kabsch C-alpha Superposition onto Human FGFR3 V555M (8UDV) & FGFR3 WT+TYRA-300 (9CD7),
-Direct FGFR3 vs. FGFR1 Isoform-Selectivity Geometry (Ala559/Ser565, Leu554/Ile560, Val523/Ile529),
-160-Point Golden-Spiral Shrake-Rupley SASA with Monomer-vs-Biological-Assembly1 Burial Ablation,
-Dual Centroid & Bond-Vector Exit-Vector Clearance (+2/+4/+6 A), and Resolved-NZ Surface Lysine
-Ubiquitination Mapping for Human FGFR3 Kinase (UniProt P22607).
+Kabsch C-alpha Superposition onto Human FGFR3 V555M (8UDV), Direct FGFR3 vs. FGFR1
+Isoform-Selectivity Geometry (Ala559/Ser565, Leu554/Ile560, Val523/Ile529) & Asn540
+Molecular-Brake Distance Audit, 160-Point Golden-Spiral Shrake-Rupley SASA with BOTH
+Monomer-vs-Biological-Assembly1 AND Full Crystallographic Lattice (NCS + Symmetry-Mate
+via gemmi) Packing Burial Ablation, Dual Centroid & Bond-Vector Exit-Vector Clearance
+(+2/+4/+6 A), and Resolved-NZ Surface Lysine Ubiquitination Mapping for Human FGFR3
+Kinase (UniProt P22607).
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+import gemmi
 import numpy as np
 import pandas as pd
 import requests
@@ -31,17 +34,17 @@ STRUCTURES: list[dict[str, Any]] = [
     {"pdb": "12WW", "lig": "A1DC5", "isoform": "FGFR3", "offset": 0, "drug_label": "Vepugratinib (LOXO-435)", "genotype": "C482A/C582S", "res": 2.04, "pmid": "43018585", "mode": "FGFR3-selective Type-I (clinical)"},
     {"pdb": "8UDV", "lig": "WIQ",   "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 17 (FGFR3 V555M)", "genotype": "V555M (del572-585->SG)", "res": 2.35, "pmid": "38267212", "mode": "Covalent Cys482 V555M-active"},
     {"pdb": "8UDU", "lig": "WIQ",   "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 17 (FGFR3 WT)", "genotype": "WT (del572-585->SG)", "res": 1.74, "pmid": "38267212", "mode": "Covalent Cys482 WT comparator"},
-    {"pdb": "8UDT", "lig": "WGF",   "isoform": "FGFR3", "offset": 0, "drug_label": "KIN-3248 (Exarafenib-class)", "genotype": "WT (del572-585->SG)", "res": 2.83, "pmid": "38267212", "mode": "Covalent Cys482 pan-FGFR (clinical)"},
+    {"pdb": "8UDT", "lig": "WGF",   "isoform": "FGFR3", "offset": 0, "drug_label": "KIN-3248 / Resigratinib", "genotype": "WT (del572-585->SG)", "res": 2.83, "pmid": "38267212", "mode": "Covalent Cys482 pan-FGFR (clinical)"},
     {"pdb": "9VMB", "lig": "A1ESX", "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 10t (2026 cov.)", "genotype": "WT", "res": 1.97, "pmid": "41648938", "mode": "Covalent Cys482 FGFR3-selective"},
     {"pdb": "9VM9", "lig": "A1ESW", "isoform": "FGFR3", "offset": 0, "drug_label": "Compound 10s (2026 cov.)", "genotype": "WT", "res": 2.65, "pmid": "41648938", "mode": "Covalent Cys482 FGFR3-selective"},
-    {"pdb": "9KFU", "lig": "A1L5T", "isoform": "FGFR3", "offset": 0, "drug_label": "Inhibitor F1 (1.40 A)", "genotype": "C482A", "res": 1.40, "pmid": "", "mode": "Ultra-high-res Type-I fragment"},
-    {"pdb": "9D1X", "lig": "A1A6M", "isoform": "FGFR3", "offset": 0, "drug_label": "Indazole A1A6M (1.60 A)", "genotype": "P572S/P573G", "res": 1.60, "pmid": "", "mode": "High-res indazole Type-I"},
+    {"pdb": "9KFU", "lig": "A1L5T", "isoform": "FGFR3", "offset": 0, "drug_label": "Inhibitor F1 (1.40 A, RCSB 2025)", "genotype": "C482A", "res": 1.40, "pmid": "To_be_published", "mode": "Ultra-high-res Type-I fragment (direct PDB deposition)"},
+    {"pdb": "9D1X", "lig": "A1A6M", "isoform": "FGFR3", "offset": 0, "drug_label": "Indazole A1A6M (1.60 A, RCSB 2025)", "genotype": "P572S/P573G", "res": 1.60, "pmid": "To_be_published", "mode": "High-res indazole Type-I (direct PDB deposition)"},
     {"pdb": "6LVM", "lig": "EVR",   "isoform": "FGFR3", "offset": 0, "drug_label": "Pyrimidine EVR", "genotype": "WT", "res": 2.53, "pmid": "32278710", "mode": "Type-I pyrimidine"},
     {"pdb": "4K33", "lig": "ACP",   "isoform": "FGFR3", "offset": 0, "drug_label": "AMP-PCP (FGFR3 K650E)", "genotype": "K650E/C482A/C582S", "res": 2.34, "pmid": "23972473", "mode": "Active A-loop K650E mutant ref."},
     {"pdb": "5EW8", "lig": "5SF",   "isoform": "FGFR1", "offset": 6, "drug_label": "Erdafitinib (FGFR1 ref.)", "genotype": "C488A/C584S", "res": 1.63, "pmid": "26992226", "mode": "Approved pan-FGFR TKI (BALVERSA)"},
     {"pdb": "3TT0", "lig": "07J",   "isoform": "FGFR1", "offset": 6, "drug_label": "Infigratinib (FGFR1 ref.)", "genotype": "C584S", "res": 2.80, "pmid": "21936542", "mode": "Pan-FGFR TKI / DGY-09-192 parent"},
     {"pdb": "7WCL", "lig": "8ZF",   "isoform": "FGFR1", "offset": 6, "drug_label": "Pemigatinib (FGFR1 ref.)", "genotype": "C584S", "res": 2.50, "pmid": "36698015", "mode": "Approved pan-FGFR TKI (PEMAZYRE)"},
-    {"pdb": "6MZQ", "lig": "TZ0",   "isoform": "FGFR1", "offset": 6, "drug_label": "Futibatinib (FGFR1 ref.)", "genotype": "WT", "res": 2.00, "pmid": "30600916", "mode": "Approved covalent pan-FGFR (LYTGOBI)"},
+    {"pdb": "6MZQ", "lig": "TZ0",   "isoform": "FGFR1", "offset": 6, "drug_label": "Futibatinib (FGFR1 rev. mode)", "genotype": "WT (P-loop 487-489 disord.)", "res": 2.00, "pmid": "30600916", "mode": "Pre-covalent reversible mode of cov. pan-FGFR LYTGOBI (cov. adduct is 6MZW)"},
 ]
 
 # Eight crystallographic PROTAC exit-vector anchors with verified (anchor_atom, outward_bonded_atom) pairs
@@ -178,6 +181,92 @@ def collect_assembly_atoms(asm_structure):
     return n_prot_chains, atoms
 
 
+def collect_crystal_lattice_neighbors(
+    cif_path: Path,
+    host_chain_id: str,
+    lig_coords: np.ndarray,
+    radius: float = 8.0,
+) -> dict[str, Any]:
+    """Use gemmi space-group symmetry operations and neighboring unit-cell shifts (plus all
+    non-host ASU/NCS chains) to find every polymer heavy atom within `radius` A of any focal
+    ligand atom. Returns exact Cartesian coordinates, VDW radii, spacegroup, and contact audit.
+    """
+    doc = gemmi.cif.read(str(cif_path))
+    blk = doc.sole_block()
+    raw_title = (blk.find_value("_struct.title") or "").strip().strip("'\"")
+    sc = blk.find("_struct_conn.", ["conn_type_id", "ptnr1_label_comp_id", "ptnr2_label_comp_id"])
+    has_cys_cov = any(
+        "covale" in str(row[0]).lower() and ("CYS" in str(row[1]).upper() or "CYS" in str(row[2]).upper())
+        for row in sc
+    )
+
+    st = gemmi.read_structure(str(cif_path))
+    model = st[0]
+    ns = gemmi.NeighborSearch(model, st.cell, radius + 0.5).populate()
+
+    def is_gemmi_poly_aa(r) -> bool:
+        return (
+            r.find_atom("CA", "*") is not None
+            and r.find_atom("N", "*") is not None
+            and r.find_atom("C", "*") is not None
+        )
+
+    extra_coords: list[list[float]] = []
+    extra_radii: list[float] = []
+    seen_pts: set[tuple[float, float, float]] = set()
+    min_ncs_d = 999.0
+    min_sym_d = 999.0
+    nearest_desc = "None"
+    nearest_d = 999.0
+    nearest_type = "None"
+
+    for pt in lig_coords:
+        qpos = gemmi.Position(float(pt[0]), float(pt[1]), float(pt[2]))
+        for mk in ns.find_atoms(qpos, "\0", radius=radius):
+            cra = mk.to_cra(model)
+            if cra.atom.element.name == "H":
+                continue
+            if not is_gemmi_poly_aa(cra.residue):
+                continue
+            if mk.image_idx == 0 and cra.chain.name == host_chain_id:
+                continue
+            # Keep primary altloc (empty or 'A') to avoid double-counting altloc conformers
+            if cra.atom.altloc not in ("\x00", " ", "A"):
+                continue
+            cpos = st.cell.find_nearest_pbc_position(qpos, cra.atom.pos, mk.image_idx)
+            d = float(qpos.dist(cpos))
+            if d > radius:
+                continue
+            key = (round(cpos.x, 3), round(cpos.y, 3), round(cpos.z, 3))
+            if key not in seen_pts:
+                seen_pts.add(key)
+                extra_coords.append([cpos.x, cpos.y, cpos.z])
+                extra_radii.append(VDW_RADII.get(cra.atom.element.name.upper(), 1.70))
+            if mk.image_idx == 0:
+                if d < min_ncs_d:
+                    min_ncs_d = d
+            else:
+                if d < min_sym_d:
+                    min_sym_d = d
+            if d < nearest_d:
+                nearest_d = d
+                nearest_type = "NCS" if mk.image_idx == 0 else "Symmetry_Mate"
+                nearest_desc = f"{cra.chain.name}:{cra.residue.name}{cra.residue.seqid}:{cra.atom.name}"
+
+    return {
+        "cif_title": raw_title,
+        "spacegroup": st.spacegroup_hm,
+        "struct_conn_cys_covalent": has_cys_cov,
+        "extra_coords": np.array(extra_coords, dtype=float) if extra_coords else np.empty((0, 3), dtype=float),
+        "extra_radii": np.array(extra_radii, dtype=float) if extra_radii else np.empty((0,), dtype=float),
+        "min_ncs_contact_a": round(min_ncs_d, 2) if min_ncs_d < 900 else np.nan,
+        "min_sym_contact_a": round(min_sym_d, 2) if min_sym_d < 900 else np.nan,
+        "nearest_lattice_contact_a": round(nearest_d, 2) if nearest_d < 900 else np.nan,
+        "nearest_lattice_type": nearest_type,
+        "nearest_lattice_atom": nearest_desc,
+    }
+
+
 def count_missing_kinase_residues(chain, offset: int) -> tuple[int, str, float]:
     """Count unresolved residues in core kinase domain (FGFR3 470-740) and mean ligand/pocket B-factor."""
     present = {res.id[1] - offset for res in chain if is_polymer_aa(res)}
@@ -261,6 +350,25 @@ def main() -> None:
         assert delta_asm <= 1e-6, f"Assembly SASA exceeded monomer SASA for {pid}: {delta_asm}"
         latoms_asm = latoms
 
+        # True Crystallographic Lattice Packing SASA (NCS + crystallographic symmetry mates via gemmi!)
+        l_coords_raw = np.array([a.get_coord() for a in latoms], dtype=float)
+        lat_info = collect_crystal_lattice_neighbors(cif_p, pch.id, l_coords_raw, radius=8.0)
+        if len(lat_info["extra_coords"]) > 0:
+            lat_all_c = np.vstack([m_coords[:len(patoms)], lat_info["extra_coords"], l_coords_raw])
+            lat_all_r = np.concatenate([m_radii[:len(patoms)], lat_info["extra_radii"], m_radii[len(patoms):]])
+            lat_lidxs = list(range(len(lat_all_c) - len(latoms), len(lat_all_c)))
+            lsasa_lat = compute_sasa_points(lat_all_c, lat_all_r, lat_lidxs)
+        else:
+            lat_all_c = m_coords[:len(patoms)]
+            lsasa_lat = lsasa_mono.copy()
+        tot_lat = float(lsasa_lat.sum())
+        delta_lat = tot_lat - tot_mono
+        assert delta_lat <= 1e-6, f"Lattice SASA exceeded monomer SASA for {pid}: {delta_lat}"
+        lat_diffs = lsasa_lat - lsasa_mono
+        worst_idx = int(np.argmin(lat_diffs))
+        most_buried_atom = latoms[worst_idx].get_name() if lat_diffs[worst_idx] < -0.5 else "None"
+        most_buried_delta = round(float(lat_diffs[worst_idx]), 2) if lat_diffs[worst_idx] < -0.5 else 0.0
+
         # Kabsch superposition onto human FGFR3 V555M (8UDV)
         ca_this = {res.id[1] - off: res["CA"].get_coord() for res in pch if is_polymer_aa(res) and "CA" in res}
         shared_res = sorted(k for k in (set(ca_this) & set(ca_8udv)) if 475 <= k <= 745)
@@ -268,7 +376,6 @@ def main() -> None:
         Q_ca = np.array([ca_8udv[k] for k in shared_res], dtype=float)
         R_al, t_al, ca_rmsd = kabsch_align(P_ca, Q_ca)
 
-        l_coords_raw = np.array([a.get_coord() for a in latoms], dtype=float)
         l_coords_al = l_coords_raw @ R_al.T + t_al
 
         # Gatekeeper distances in 8UDV V555M frame
@@ -276,7 +383,7 @@ def main() -> None:
         d_met555_tip = float(np.min(np.linalg.norm(l_coords_al[:, None, :] - met555_tip[None, :, :], axis=2)))
         d_val555_wt = float(np.min(np.linalg.norm(l_coords_al[:, None, :] - val555_sc_in_8udv[None, :, :], axis=2)))
 
-        # Native pocket distances: hinge Ala558, isoform-selectivity Ala559/Ser565, Leu554/Ile560, Val523/Ile529, Cys482/488
+        # Native pocket distances: hinge Ala558, isoform-selectivity Ala559/Ser565, Leu554/Ile560, Val523/Ile529, Asn540 molecular brake, Cys482/488
         resmap = {res.id[1] - off: res for res in pch if is_polymer_aa(res)}
 
         def native_min_d(fg3_resnum: int, atom_filter: set[str] | None = None) -> float:
@@ -295,13 +402,14 @@ def main() -> None:
         d_sel_559 = native_min_d(559)  # FGFR3 Ala559 vs FGFR1 Ser565!
         d_sel_554 = native_min_d(554)  # FGFR3 Leu554 vs FGFR1 Ile560!
         d_sel_523 = native_min_d(523)  # FGFR3 Val523 vs FGFR1 Ile529!
+        d_asn_540 = native_min_d(540)  # Molecular-brake triad Asn540 (FGFR1 Asn546) — allosteric N540K/S resistance!
         d_cys_482 = native_min_d(482, {"SG"}) if (482 in resmap and "SG" in resmap[482]) else native_min_d(482)
         covalent_c482 = bool(482 in resmap and "SG" in resmap[482] and pd.notna(d_cys_482) and d_cys_482 < 2.2)
 
         top_idx = int(np.argmax(lsasa_mono))
         top_atom = latoms[top_idx].get_name()
         top_sasa_mono = float(lsasa_mono[top_idx])
-        # Match top_atom in assembly
+        top_sasa_lat = float(lsasa_lat[top_idx])
         asm_name_map = {a.get_name(): float(s) for a, s in zip(latoms_asm, lsasa_asm)}
         top_sasa_asm = asm_name_map.get(top_atom, np.nan)
 
@@ -318,6 +426,7 @@ def main() -> None:
                 "resolution_a": spec["res"],
                 "pmid": spec["pmid"],
                 "chain": pch.id,
+                "spacegroup": lat_info["spacegroup"],
                 "asm1_chains": n_asm_chains,
                 "n_aligned_ca": len(shared_res),
                 "kabsch_rmsd_vs_8udv": round(ca_rmsd, 3),
@@ -328,31 +437,43 @@ def main() -> None:
                 "d_ala559_ser565_a": round(d_sel_559, 2) if pd.notna(d_sel_559) else np.nan,
                 "d_leu554_ile560_a": round(d_sel_554, 2) if pd.notna(d_sel_554) else np.nan,
                 "d_val523_ile529_a": round(d_sel_523, 2) if pd.notna(d_sel_523) else np.nan,
+                "d_asn540_brake_a": round(d_asn_540, 2) if pd.notna(d_asn_540) else np.nan,
                 "d_cys482_a": round(d_cys_482, 2) if pd.notna(d_cys_482) else np.nan,
                 "covalent_cys482": covalent_c482,
+                "struct_conn_cys_covalent": lat_info["struct_conn_cys_covalent"],
                 "lig_sasa_mono_a2": round(tot_mono, 2),
                 "lig_sasa_asm1_a2": round(tot_asm, 2),
                 "delta_sasa_asm1_a2": round(delta_asm, 2),
+                "lig_sasa_lattice_a2": round(tot_lat, 2),
+                "delta_sasa_lattice_a2": round(delta_lat, 2),
+                "lattice_contact_type": lat_info["nearest_lattice_type"],
+                "min_lattice_contact_a": lat_info["nearest_lattice_contact_a"],
+                "nearest_lattice_atom": lat_info["nearest_lattice_atom"],
+                "most_buried_atom": most_buried_atom,
+                "most_buried_atom_delta_a2": most_buried_delta,
                 "top_exit_atom": top_atom,
                 "top_exit_sasa_mono_a2": round(top_sasa_mono, 2),
                 "top_exit_sasa_asm1_a2": round(top_sasa_asm, 2) if pd.notna(top_sasa_asm) else np.nan,
+                "top_exit_sasa_lattice_a2": round(top_sasa_lat, 2),
                 "missing_kd_res_n": n_miss,
                 "missing_kd_loops": miss_loops,
                 "mean_prot_bfactor": mean_b,
                 "mean_lig_bfactor": round(lig_b, 1),
+                "cif_title": lat_info["cif_title"],
                 "mode": spec["mode"],
             }
         )
-        aligned_cache[pid] = (pch, lres, m_coords[:len(patoms)], a_coords[:len(asm_patoms)], latoms, lsasa_mono)
+        lat_prot_c = np.vstack([m_coords[:len(patoms)], lat_info["extra_coords"]]) if len(lat_info["extra_coords"]) > 0 else m_coords[:len(patoms)]
+        aligned_cache[pid] = (pch, lres, m_coords[:len(patoms)], a_coords[:len(asm_patoms)], lat_prot_c, latoms, lsasa_mono, lsasa_lat)
 
     sasa_df = pd.DataFrame(sasa_rows)
     sasa_df.to_csv(BASE_DIR / "fgfr3_pdb_sasa_summary.csv", index=False)
 
-    # Dual Exit-Vector Clearance Audit (+2 / +4 / +6 A probes: BOTH centroid-outward AND exact bond-vector!)
+    # Dual Exit-Vector Clearance Audit (+2 / +4 / +6 A probes: BOTH centroid-outward AND exact bond-vector, plus lattice check!)
     ev_rows = []
     for espec in EXIT_VECTOR_SPECS:
         pid = espec["pdb"]
-        pch, lres, prot_mono_c, prot_asm_c, latoms, lsasa_mono = aligned_cache[pid]
+        pch, lres, prot_mono_c, prot_asm_c, prot_lat_c, latoms, lsasa_mono, lsasa_lat = aligned_cache[pid]
         amap = {a.get_name(): (idx, a) for idx, a in enumerate(latoms)}
         anc_idx, anc_atom = amap[espec["anchor"]]
         out_idx, out_atom = amap[espec["outward"]]
@@ -374,6 +495,7 @@ def main() -> None:
         b4 = min_prot_dist(p_out + 4.0 * v_bond, prot_mono_c)
         b6 = min_prot_dist(p_out + 6.0 * v_bond, prot_mono_c)
         b6_asm = min_prot_dist(p_out + 6.0 * v_bond, prot_asm_c)
+        b6_lat = min_prot_dist(p_out + 6.0 * v_bond, prot_lat_c)
         c2 = min_prot_dist(p_out + 2.0 * v_cent, prot_mono_c)
         c4 = min_prot_dist(p_out + 4.0 * v_cent, prot_mono_c)
         c6 = min_prot_dist(p_out + 6.0 * v_cent, prot_mono_c)
@@ -387,13 +509,16 @@ def main() -> None:
                 "anchor_atom": espec["anchor"],
                 "outward_atom": espec["outward"],
                 "replaces_group": espec["replaces"],
-                "anchor_sasa_a2": round(float(lsasa_mono[anc_idx]), 2),
-                "outward_sasa_a2": round(float(lsasa_mono[out_idx]), 2),
+                "anchor_sasa_mono_a2": round(float(lsasa_mono[anc_idx]), 2),
+                "anchor_sasa_lattice_a2": round(float(lsasa_lat[anc_idx]), 2),
+                "outward_sasa_mono_a2": round(float(lsasa_mono[out_idx]), 2),
+                "outward_sasa_lattice_a2": round(float(lsasa_lat[out_idx]), 2),
                 "bond_vs_centroid_angle_deg": round(angle_deg, 1),
                 "bond_clear_2a": round(b2, 2),
                 "bond_clear_4a": round(b4, 2),
                 "bond_clear_6a_mono": round(b6, 2),
                 "bond_clear_6a_asm1": round(b6_asm, 2),
+                "bond_clear_6a_lattice": round(b6_lat, 2),
                 "cent_clear_2a": round(c2, 2),
                 "cent_clear_4a": round(c4, 2),
                 "cent_clear_6a_mono": round(c6, 2),
@@ -467,10 +592,10 @@ def main() -> None:
     lys_df = pd.DataFrame(lys_rows).sort_values(["pdb", "dist_nz_to_exit_a"]).reset_index(drop=True)
     lys_df.to_csv(BASE_DIR / "fgfr3_pdb_lysines.csv", index=False)
 
-    print("=== 16-STRUCTURE FGFR3/FGFR1 SASA & V555M/SELECTIVITY SUMMARY ===")
-    print(sasa_df[["pdb", "isoform", "drug_label", "resolution_a", "d_met555_v555m_a", "v555m_steric_clash", "d_ala559_ser565_a", "d_cys482_a", "lig_sasa_mono_a2", "delta_sasa_asm1_a2", "top_exit_atom", "top_exit_sasa_mono_a2"]].to_string(index=False))
-    print("\n=== EXIT VECTOR CLEARANCE (BOND vs CENTROID) ===")
-    print(ev_df[["pdb", "scaffold", "anchor_atom", "outward_atom", "outward_sasa_a2", "bond_clear_2a", "bond_clear_4a", "bond_clear_6a_mono", "bond_clear_6a_asm1", "cent_clear_6a_mono"]].to_string(index=False))
+    print("=== 16-STRUCTURE FGFR3/FGFR1 SASA, LATTICE PACKING & V555M/SELECTIVITY SUMMARY ===")
+    print(sasa_df[["pdb", "isoform", "drug_label", "resolution_a", "d_met555_v555m_a", "d_ala559_ser565_a", "d_asn540_brake_a", "lig_sasa_mono_a2", "delta_sasa_lattice_a2", "lattice_contact_type", "min_lattice_contact_a", "most_buried_atom"]].to_string(index=False))
+    print("\n=== EXIT VECTOR CLEARANCE (HOST MONOMER BOND vs CENTROID vs LATTICE) ===")
+    print(ev_df[["pdb", "scaffold", "anchor_atom", "outward_atom", "outward_sasa_mono_a2", "outward_sasa_lattice_a2", "bond_clear_2a", "bond_clear_4a", "bond_clear_6a_mono", "bond_clear_6a_lattice", "cent_clear_6a_mono"]].to_string(index=False))
     print(f"\n=== RESOLVED-NZ SURFACE LYSINES (SC SASA >= 40 A^2, <= 30 A): {len(lys_df)} total ===")
     for pid, grp in lys_df.groupby("pdb"):
         print(f"  {pid}: {len(grp)} lysines -> {list(zip(grp['lys_resnum_fgfr3'], grp['dist_nz_to_exit_a'], grp['sc_sasa_mono_a2']))[:10]}")

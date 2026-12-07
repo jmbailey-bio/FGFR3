@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Standalone Offline RDKit Cheminformatics Validation, Explicit CIP Stereochemistry Audit
 (useLegacyImplementation=False; 0 Unassigned Stereocenters), pKa-Attenuated Basic Amine
-(BasN at pH 7.4) & Lipophilic-Basic Risk Flagging, PAINS / Brenk / Chemical-Stability
-(Hemiaminal / Anhydride / 3-Butynamide Allene / Michael-Acceptor) Screening, Chirality-Aware
-Graph-Computed Linker Shortest-Path Verification, Exact PubChem/RCSB InChIKey Assertions,
-and 10 Automated Positive/Negative-Control Unit Tests for Clinical FGFR3 Inhibitors,
-Published Benchmark DGY-09-192, and Six Crystal-Anchored FGFR3 PROTAC Design Hypotheses.
+(BasN at pH 7.4) & Lipophilic-Basic Risk Flagging, PAINS / Brenk (with Explicit Motif
+Disclosure) / Chemical-Stability (Hemiaminal / Anhydride / 3-Butynamide Allene /
+Michael-Acceptor) Screening, Chirality- & Regioisomer-Aware Graph-Computed Linker
+Shortest-Path Verification (Authentic C4-(S)-Lenalidomide & (2S,4R)-VH032), Exact
+PubChem/RCSB InChIKey Assertions, and 13 Automated Positive/Negative-Control Unit Tests
+for Clinical FGFR3 Inhibitors, Published Benchmark DGY-09-192, and Six Crystal-Anchored
+FGFR3 PROTAC Design Hypotheses.
 """
 
 from __future__ import annotations
@@ -58,7 +60,7 @@ CLINICAL_REFERENCES: list[dict[str, Any]] = [
         "id": "REF-Futibatinib",
         "name": "Futibatinib (LYTGOBI)",
         "class": "Approved Covalent Pan-FGFR TKI",
-        "pdb_ref": "6MZQ (TZ0)",
+        "pdb_ref": "6MZQ (TZ0, rev. mode)",
         "smiles": "COc1cc(C#Cc2nn([C@H]3CCN(C(=O)C=C)C3)c3ncnc(N)c23)cc(OC)c1",
         "expected_inchikey": "KEIPNCCJPRMIAX-HNNXBMFYSA-N",
         "expected_stereo_centers": 1,
@@ -100,7 +102,7 @@ CLINICAL_REFERENCES: list[dict[str, Any]] = [
     },
     {
         "id": "REF-KIN3248",
-        "name": "KIN-3248 (Covalent V555M)",
+        "name": "KIN-3248 / Resigratinib (Cov. V555M)",
         "class": "Clinical Covalent Pan-FGFR TKI",
         "pdb_ref": "8UDT (WGF)",
         "smiles": "CNC1=C(C(=NN1[C@H]2C[C@@H](N(C2)C(=O)C=C)COC)C#CC3=C(C=C4C(=C3F)N=CN4C5CC5)F)C(=O)N",
@@ -144,7 +146,8 @@ WARHEAD_FRAGMENTS: dict[str, tuple[Chem.Mol, int, str]] = {
 
 E3_FRAGMENTS: dict[str, tuple[Chem.Mol, int, bool]] = {
     "CRBN_S_LENA": (
-        Chem.MolFromSmiles("Oc1cccc2c1CN([C@H]1CCC(=O)NC1=O)C2=O"),
+        # Authentic C4-substituted (S)-lenalidomide (4-oxy ortho to isoindolinone CH2, meta to C=O; SMARTS enforces exact C4 substitution and rejects C5/C6/C7 regioisomers!)
+        Chem.MolFromSmarts("[OX2]-[#6;c:2]1:[cH]:[cH]:[cH]:c2c1CN([C@H]1CCC(=O)NC1=O)C2=O"),
         1,  # C4 aromatic carbon of (S)-lenalidomide (O4 ether belongs to linker)
         True,
     ),
@@ -283,10 +286,13 @@ def count_basic_amines_ph74(mol: Chem.Mol) -> tuple[int, int]:
     return basn, len(attenuated)
 
 
-def inspect_stability(mol: Chem.Mol) -> dict[str, int]:
+def inspect_stability(mol: Chem.Mol) -> dict[str, Any]:
+    brenk_matches = BRENK_CAT.GetMatches(mol)
+    brenk_descs = sorted({m.GetDescription() for m in brenk_matches})
     return {
         "pains_n": len(PAINS_CAT.GetMatches(mol)),
-        "brenk_n": len(BRENK_CAT.GetMatches(mol)),
+        "brenk_n": len(brenk_matches),
+        "brenk_alerts": "; ".join(brenk_descs) if brenk_descs else "None",
         "hemiaminal_n": len(mol.GetSubstructMatches(SMARTS_HEMIAMINAL)),
         "anhydride_n": len(mol.GetSubstructMatches(SMARTS_ANHYDRIDE)),
         "allene_3butynamide_n": len(mol.GetSubstructMatches(SMARTS_3BUTYNAMIDE_ALLENE)),
@@ -378,6 +384,7 @@ def validate_molecule(smiles: str, allow_covalent: bool = False, allow_ref_pains
         "herg_risk_tier": herg_tier,
         "pains_n": stab["pains_n"],
         "brenk_n": stab["brenk_n"],
+        "brenk_alerts": stab["brenk_alerts"],
         "labile_alerts_n": stab["hemiaminal_n"] + stab["anhydride_n"] + stab["allene_3butynamide_n"],
         "michael_acceptor_n": stab["michael_acceptor_n"],
         "mol_obj": mol,
@@ -385,7 +392,9 @@ def validate_molecule(smiles: str, allow_covalent: bool = False, allow_ref_pains
 
 
 def run_negative_control_unit_tests() -> list[str]:
-    """10 Automated Positive & Negative-Control Unit Tests proving all chemical guardrails trigger."""
+    """13 Automated Positive & Negative-Control Unit Tests proving all chemical, stereochemical,
+    and E3-ligase regioisomer guardrails trigger.
+    """
     passed: list[str] = []
 
     def assert_fails(name: str, fn) -> None:
@@ -437,12 +446,36 @@ def run_negative_control_unit_tests() -> list[str]:
         "Chirality-aware E3 recruiter rejection of inverted (R)-lenalidomide",
         lambda: compute_graph_linker_length(Chem.MolFromSmiles(r_lena_protac), "TYRA300_9CD7_N6", "CRBN_S_LENA"),
     )
-    # 9. Positive control: covalent acrylamide allowed when allow_covalent=True (Futibatinib)
+    # 9. Reject C5-substituted lenalidomide regioisomer (oxygen meta to CH2, para to C=O)
+    c5_lena_protac = PROTAC_CANDIDATES[0]["smiles"].replace(
+        "COc8cccc9c8CN([C@H]8CCC(=O)NC8=O)C9=O",
+        "COc8ccc9c(c8)CN([C@H]8CCC(=O)NC8=O)C9=O",
+    )
+    assert_fails(
+        "Regioisomer rejection of C5-substituted lenalidomide analogue",
+        lambda: compute_graph_linker_length(Chem.MolFromSmiles(c5_lena_protac), "TYRA300_9CD7_N6", "CRBN_S_LENA"),
+    )
+    # 10. Reject C7-substituted lenalidomide regioisomer (oxygen ortho to C=O instead of C4 ortho to CH2)
+    c7_lena_protac = PROTAC_CANDIDATES[0]["smiles"].replace(
+        "COc8cccc9c8CN([C@H]8CCC(=O)NC8=O)C9=O",
+        "COc8cccc9c8C(=O)N([C@H]8CCC(=O)NC8=O)C9",
+    )
+    assert_fails(
+        "Regioisomer rejection of C7-substituted lenalidomide analogue",
+        lambda: compute_graph_linker_length(Chem.MolFromSmiles(c7_lena_protac), "TYRA300_9CD7_N6", "CRBN_S_LENA"),
+    )
+    # 11. Reject inverted (2S,4S)-VH032 hydroxyproline epimer in VHL PROTAC
+    epi_vhl_protac = PROTAC_CANDIDATES[2]["smiles"].replace("N7C[C@H](O)C[C@H]7", "N7C[C@@H](O)C[C@H]7")
+    assert_fails(
+        "Chirality-aware VHL rejection of inactive (2S,4S)-VH032 hydroxyproline epimer",
+        lambda: compute_graph_linker_length(Chem.MolFromSmiles(epi_vhl_protac), "TYRA300_9CD7_N6", "VHL_2S4R_VH032"),
+    )
+    # 12. Positive control: covalent acrylamide allowed when allow_covalent=True (Futibatinib)
     fut = validate_molecule(CLINICAL_REFERENCES[3]["smiles"], allow_covalent=True)
     assert fut["michael_acceptor_n"] == 1 and fut["inchikey"] == CLINICAL_REFERENCES[3]["expected_inchikey"]
     passed.append("PASS (positive control): Covalent acrylamide verified in REF-Futibatinib")
 
-    # 10. Positive control: pKa-attenuated morpholine neutral (Pemigatinib BasN=0) vs basic amine (Erdafitinib BasN=1)
+    # 13. Positive control: pKa-attenuated morpholine neutral (Pemigatinib BasN=0) vs basic amine (Erdafitinib BasN=1)
     pem_b, pem_a = count_basic_amines_ph74(Chem.MolFromSmiles(CLINICAL_REFERENCES[2]["smiles"]))
     erd_b, erd_a = count_basic_amines_ph74(Chem.MolFromSmiles(CLINICAL_REFERENCES[0]["smiles"]))
     assert pem_b == 0 and pem_a == 1 and erd_b == 1
@@ -508,9 +541,9 @@ def main() -> None:
     tests = run_negative_control_unit_tests()
 
     print("=== VALIDATED CLINICAL REFERENCES & FGFR3 PROTAC DESIGN HYPOTHESES ===")
-    cols = ["id", "category", "mw", "clogp", "tpsa", "hbd", "rot_bonds", "stereo_centers", "basn_ph74", "linker_bonds", "pains_n", "inchikey"]
+    cols = ["id", "category", "mw", "clogp", "tpsa", "hbd", "rot_bonds", "stereo_centers", "basn_ph74", "linker_bonds", "pains_n", "brenk_n", "brenk_alerts", "inchikey"]
     print(out_df[cols].to_string(index=False))
-    print(f"\n=== ALL {len(tests)}/10 AUTOMATED POSITIVE/NEGATIVE-CONTROL UNIT TESTS PASSED ===")
+    print(f"\n=== ALL {len(tests)}/13 AUTOMATED POSITIVE/NEGATIVE-CONTROL UNIT TESTS PASSED ===")
     for t in tests:
         print(" ", t)
 

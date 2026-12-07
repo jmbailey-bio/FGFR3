@@ -405,6 +405,29 @@ def run_sgrna_audit(ens: dict[str, Any]) -> pd.DataFrame:
     return out
 
 
+def check_isoform_kinase_invariance(ens: dict[str, Any]) -> dict[str, Any]:
+    """Verify Ensembl GRCh38 Exons 9-17 genomic coordinate identity between FGFR3-IIIb
+    (ENST00000340107, 808 aa) and FGFR3-IIIc (ENST00000440486, 806 aa).
+    """
+    tr_iiic = next(t for t in ens["Transcript"] if t["id"] == "ENST00000440486")
+    tr_iiib = next(t for t in ens["Transcript"] if t["id"] == "ENST00000340107")
+    ex_c = [(ex["start"], ex["end"]) for ex in tr_iiic["Exon"]]
+    ex_b = [(ex["start"], ex["end"]) for ex in tr_iiib["Exon"]]
+    # Exons 9-17 (0-indexed 8..16) span transmembrane + complete intracellular kinase domain
+    ex9_17_identical = ex_c[8:17] == ex_b[8:17]
+    aa_c = int(tr_iiic.get("Translation", {}).get("length", 806))
+    aa_b = int(tr_iiib.get("Translation", {}).get("length", 808))
+    assert ex9_17_identical, "Expected 100% genomic identity across Exons 9-17 for IIIb vs IIIc"
+    return {
+        "iiic_transcript": tr_iiic["id"],
+        "iiic_length_aa": aa_c,
+        "iiib_transcript": tr_iiib["id"],
+        "iiib_length_aa": aa_b,
+        "kinase_aa_offset_iiib_minus_iiic": aa_b - aa_c,
+        "exons_9_to_17_genomic_identical": ex9_17_identical,
+    }
+
+
 def main() -> None:
     meta = fetch_ot_release_meta()
     dv = meta.get("data", {}).get("meta", {}).get("dataVersion", {})
@@ -412,6 +435,8 @@ def main() -> None:
     print(f"Open Targets release metadata: {ot_ver}")
 
     ens = fetch_ensembl_fgfr3()
+    iso_inv = check_isoform_kinase_invariance(ens)
+    print(f"Isoform IIIb/IIIc Exons 9-17 identical: {iso_inv}")
     sgrna_df = run_sgrna_audit(ens)
     print(
         f"sgRNA audit: {len(sgrna_df)} physical protospacers (11 rows); "
@@ -458,6 +483,7 @@ def main() -> None:
     m_cols = ["ModelID", "PatientID", "CellLineName", "OncotreeLineage", "OncotreePrimaryDisease", "OncotreeSubtype", "RRID"]
     base = base.merge(models_24q4[m_cols], left_on="depmapId", right_on="ModelID", how="left", suffixes=("", "_24q4"))
     base["cellLineName"] = base["cellLineName"].replace("", np.nan).fillna(base["CellLineName"]).fillna(base["depmapId"])
+    base["has_documented_patient_id"] = base["PatientID"].notna()
     base["patientId"] = base["PatientID"].fillna(base["depmapId"])
     base["oncotreeLineage"] = base["OncotreeLineage"].fillna("")
     base["oncotreeDisease"] = base["OncotreePrimaryDisease"].fillna(base["diseaseFromSource"])
@@ -486,8 +512,10 @@ def main() -> None:
         base["OncotreeSubtype"].fillna("").str.contains("Plasma Cell Myeloma", case=False, na=False)
         | base["cellLineName"].isin(["KMS-11", "OPM-2", "KMS-34", "KMS-26", "LP-1", "KMS-12-BM", "KMS-20", "KMS-27", "MM.1S", "MM1-S", "RPMI-8226", "U266B1", "AMO-1", "JJN-3", "L-363", "MOLP-8", "EJM", "INA-6", "SK-MM-2", "KMS-28BM", "NCI-H929", "KMS-18", "MOLP-2"])
     )
-    # High-FGFR3 multiple myeloma reflects canonical t(4;14)(p16;q32) IGH-FGFR3/NSD2 overexpression (log2 TPM+1 >= 6.0)
-    base["is_t414_fgfr3_high_mm"] = base["is_myeloma"] & ((base["FGFR3_expr"] >= 6.0) | base["depmapId"].isin(nsd2_fus_models))
+    # Separate all t(4;14)-associated myeloma (N=5, incl. FGFR3-low IGH-NSD2 line LP-1 phenocopying clinical der(14) loss)
+    # from strictly FGFR3-high t(4;14) myeloma (N=4, log2 TPM+1 >= 6.0: KMS-11, OPM-2, KMS-34, KMS-26).
+    base["is_t414_all_mm"] = base["is_myeloma"] & ((base["FGFR3_expr"] >= 6.0) | base["depmapId"].isin(nsd2_fus_models))
+    base["is_t414_fgfr3_high_mm"] = base["is_myeloma"] & (base["FGFR3_expr"] >= 6.0)
     base["is_fgfr3_tacc3_fusion"] = base["fgfr3_fusion"].str.contains("FGFR3--TACC3|FGFR3--BAIAP2L1", na=False)
 
     def assign_alt_class(r) -> str:
@@ -497,6 +525,8 @@ def main() -> None:
             return "Myeloma_t414_Hotspot"
         if r["is_t414_fgfr3_high_mm"]:
             return "Myeloma_t414_FGFR3_High"
+        if r["is_t414_all_mm"]:
+            return "Myeloma_t414_NSD2_FGFR3_Low"
         if r["fgfr3_hotspot_24q4"] and r["is_urothelial"]:
             return "Urothelial_Hotspot"
         if r["fgfr3_hotspot_24q4"]:
@@ -507,14 +537,25 @@ def main() -> None:
 
     base["fgfr3_alteration_class"] = base.apply(assign_alt_class, axis=1)
 
-    # Donor-deduplicated dataset (exact PatientID deduplication; retains the more deeply screened / primary model per patient)
-    # Specifically catches RT-112 (ACH-000473) and RT112/84 (ACH-001183) sharing PatientID = PT-ESM25t!
+    # Donor-deduplicated dataset: explicitly separate documented 24Q4 PatientID donors (N=1,160 across 1,211 models)
+    # from post-24Q4 model-ID fallbacks (N=150) yielding N=1,310 deduplicated model clusters!
+    # Specifically catches RT-112 (ACH-000473) and RT112/84 (ACH-001183) sharing PatientID = PT-ESM25t.
     dup_patients = base[base.duplicated("patientId", keep=False)].sort_values(["patientId", "FGFR3_chronos"])
-    n_unique_donors = int(base["patientId"].nunique())
+    n_doc_models = int(base["has_documented_patient_id"].sum())
+    n_doc_donors = int(base.loc[base["has_documented_patient_id"], "PatientID"].nunique())
+    n_fallback_models = int((~base["has_documented_patient_id"]).sum())
+    n_dedup_clusters = int(base["patientId"].nunique())
+    assert n_dedup_clusters == n_doc_donors + n_fallback_models
     n_ess_all = int((base["FGFR3_chronos"] < -0.5).sum())
     base_dedup = base.sort_values(["patientId", "FGFR3_chronos"]).drop_duplicates(subset=["patientId"], keep="first").reset_index(drop=True)
+    base_doc_dedup = base_dedup[base_dedup["has_documented_patient_id"]].reset_index(drop=True)
     n_ess_dedup = int((base_dedup["FGFR3_chronos"] < -0.5).sum())
-    print(f"Donor deduplication: {len(base)} models -> {n_unique_donors} unique donors; FGFR3 essential (< -0.5): {n_ess_all} models -> {n_ess_dedup} unique donors")
+    n_ess_doc_dedup = int((base_doc_dedup["FGFR3_chronos"] < -0.5).sum())
+    print(
+        f"Donor deduplication: {len(base)} models -> {n_dedup_clusters} deduplicated model clusters "
+        f"({n_doc_donors} documented 24Q4 PatientID donors from {n_doc_models} models + {n_fallback_models} post-24Q4 model-ID fallbacks); "
+        f"FGFR3 essential (< -0.5): {n_ess_all} models -> {n_ess_dedup} clusters ({n_ess_doc_dedup} documented PatientIDs)"
+    )
 
     # Query Cellosaurus for all FGFR3-altered, FGFR3-essential (< -0.5), and canonical FGFR3 benchmark models
     focal_mask = (
@@ -538,9 +579,9 @@ def main() -> None:
 
     # Save curated models summary CSV
     model_cols = [
-        "depmapId", "cellLineName", "patientId", "RRID", "oncotreeLineage", "oncotreeDisease",
+        "depmapId", "cellLineName", "patientId", "has_documented_patient_id", "RRID", "oncotreeLineage", "oncotreeDisease",
         "fgfr3_alteration_class", "fgfr3_fusion", "fgfr3_hotspot_24q4", "pik3ca_hotspot", "ras_hotspot",
-        "FGFR3_chronos", "FGFR3_expr", "FRS2_chronos", "PTPN11_chronos", "ERBB3_chronos", "EGFR_chronos",
+        "FGFR3_chronos", "FGFR3_expr", "NSD2_chronos", "NSD2_expr", "FRS2_chronos", "PTPN11_chronos", "ERBB3_chronos", "EGFR_chronos",
         "BCL2L1_chronos", "MCL1_chronos", "IRF4_chronos", "PPARG_chronos", "CRBN_chronos", "VHL_chronos",
         "cellosaurus_parent", "cellosaurus_fgfr3_notes",
     ]
@@ -549,7 +590,8 @@ def main() -> None:
     # Build stratified lineage & alteration summary CSV
     strata_defs: list[tuple[str, pd.DataFrame]] = [
         ("Pan_Cancer_All_Models", base),
-        ("Pan_Cancer_Donor_Dedup", base_dedup),
+        ("Pan_Cancer_Dedup_Clusters", base_dedup),
+        ("Pan_Cancer_Documented_PatientID_Dedup", base_doc_dedup),
         ("FGFR3_Altered_All_Models", base[base["fgfr3_alteration_class"] != "WT_Unaltered"]),
         ("FGFR3_Altered_Donor_Dedup", base_dedup[base_dedup["fgfr3_alteration_class"] != "WT_Unaltered"]),
         ("FGFR3_5prime_Fusion_All", base[base["is_fgfr3_tacc3_fusion"]]),
@@ -559,8 +601,10 @@ def main() -> None:
         ("Urothelial_FGFR3_Altered_Dedup", base_dedup[base_dedup["is_urothelial"] & (base_dedup["fgfr3_alteration_class"] != "WT_Unaltered")]),
         ("Urothelial_FGFR3_WT", base[base["is_urothelial"] & (base["fgfr3_alteration_class"] == "WT_Unaltered")]),
         ("Myeloma_All", base[base["is_myeloma"]]),
-        ("Myeloma_t414_FGFR3_High", base[base["is_t414_fgfr3_high_mm"]]),
-        ("Myeloma_FGFR3_Low", base[base["is_myeloma"] & (~base["is_t414_fgfr3_high_mm"])]),
+        ("Myeloma_t414_All_Incl_LP1", base[base["is_t414_all_mm"]]),
+        ("Myeloma_t414_FGFR3_High_Only", base[base["is_t414_fgfr3_high_mm"]]),
+        ("Myeloma_Non_t414_FGFR3_Low", base[base["is_myeloma"] & (~base["is_t414_all_mm"])]),
+        ("Myeloma_FGFR3_Low_Incl_LP1", base[base["is_myeloma"] & (~base["is_t414_fgfr3_high_mm"])]),
     ]
     lin_rows = []
     for sname, sdf in strata_defs:
@@ -569,11 +613,15 @@ def main() -> None:
         crbn = sdf["CRBN_chronos"].dropna()
         vhl = sdf["VHL_chronos"].dropna()
         frs2 = sdf["FRS2_chronos"].dropna()
+        n_doc_p = int(sdf.loc[sdf["has_documented_patient_id"], "PatientID"].nunique())
+        n_fb_p = int(sdf.loc[~sdf["has_documented_patient_id"], "depmapId"].nunique())
         lin_rows.append(
             {
                 "stratum": sname,
                 "n_models": int(len(sdf)),
-                "n_unique_donors": int(sdf["patientId"].nunique()),
+                "n_dedup_clusters": int(sdf["patientId"].nunique()),
+                "n_documented_patient_ids": n_doc_p,
+                "n_model_id_fallbacks": n_fb_p,
                 "fgfr3_median_chronos": round(float(ge.median()), 4) if len(ge) else np.nan,
                 "fgfr3_iqr_chronos": round(float(ge.quantile(0.75) - ge.quantile(0.25)), 4) if len(ge) else np.nan,
                 "fgfr3_essential_n": int((ge < -0.5).sum()),
@@ -594,7 +642,8 @@ def main() -> None:
     uro_alt = uro[uro["fgfr3_alteration_class"] != "WT_Unaltered"]
     uro_wt = uro[uro["fgfr3_alteration_class"] == "WT_Unaltered"]
     mm = base[base["is_myeloma"]].copy()
-    mm_t414 = mm[mm["is_t414_fgfr3_high_mm"]]
+    mm_t414 = mm[mm["is_t414_all_mm"]]
+    mm_t414_high = mm[mm["is_t414_fgfr3_high_mm"]]
     fg3_ess = base[base["FGFR3_chronos"] < -0.5]
     fg3_non = base[base["FGFR3_chronos"] >= -0.5]
 
@@ -700,23 +749,38 @@ def main() -> None:
     )
     mwu_mm_t414 = mannwhitneyu(
         mm_t414["FGFR3_chronos"].dropna(),
+        mm[~mm["is_t414_all_mm"]]["FGFR3_chronos"].dropna(),
+        alternative="two-sided",
+    )
+    mwu_mm_t414_high = mannwhitneyu(
+        mm_t414_high["FGFR3_chronos"].dropna(),
         mm[~mm["is_t414_fgfr3_high_mm"]]["FGFR3_chronos"].dropna(),
         alternative="two-sided",
     )
-    # Expression-dependency correlation within FGFR3-altered models
+    # Expression-dependency correlation within FGFR3-altered models (all N=18 and excluding FGFR3-low LP-1 N=17)
     alt_all = base[base["fgfr3_alteration_class"] != "WT_Unaltered"][["FGFR3_chronos", "FGFR3_expr"]].dropna()
     rho_alt_expr, p_alt_expr = spearmanr(alt_all["FGFR3_expr"], alt_all["FGFR3_chronos"])
+    alt_no_lp1 = base[(base["fgfr3_alteration_class"] != "WT_Unaltered") & (base["cellLineName"] != "LP-1")][["FGFR3_chronos", "FGFR3_expr"]].dropna()
+    rho_alt_nolp1, p_alt_nolp1 = spearmanr(alt_no_lp1["FGFR3_expr"], alt_no_lp1["FGFR3_chronos"])
     pan_expr = base[["FGFR3_chronos", "FGFR3_expr"]].dropna()
     rho_pan_expr, p_pan_expr = spearmanr(pan_expr["FGFR3_expr"], pan_expr["FGFR3_chronos"])
 
     summary = {
         "open_targets_release": ot_ver,
+        "isoform_kinase_invariance": iso_inv,
         "n_models": int(len(base)),
-        "n_unique_donors": n_unique_donors,
+        "n_dedup_clusters": n_dedup_clusters,
+        "n_documented_24q4_models": n_doc_models,
+        "n_documented_patient_ids": n_doc_donors,
+        "n_post_24q4_model_id_fallbacks": n_fallback_models,
         "n_fgfr3_essential_all": n_ess_all,
-        "n_fgfr3_essential_dedup": n_ess_dedup,
+        "n_fgfr3_essential_dedup_clusters": n_ess_dedup,
+        "n_fgfr3_essential_documented_patient_ids": n_ess_doc_dedup,
         "duplicate_donor_pairs_in_essential": dup_patients[dup_patients["FGFR3_chronos"] < -0.5][
             ["depmapId", "cellLineName", "patientId", "FGFR3_chronos"]
+        ].to_dict(orient="records"),
+        "fallback_essential_models": base[(~base["has_documented_patient_id"]) & (base["FGFR3_chronos"] < -0.5)][
+            ["depmapId", "cellLineName", "FGFR3_chronos", "FGFR3_expr"]
         ].to_dict(orient="records"),
         "sgrna_total": int(len(sgrna_df)),
         "sgrna_cuts_fgfr3_tacc3": int(sgrna_df["cuts_retained_fgfr3_tacc3"].sum()),
@@ -724,9 +788,18 @@ def main() -> None:
         "sgrna_cuts_iiic": int(sgrna_df["cuts_mesenchymal_iiic"].sum()),
         "urothelial_alt_vs_wt_mwu_p": float(mwu_uro_alt_wt.pvalue),
         "urothelial_alt_vs_wt_dedup_mwu_p": float(mwu_uro_ded.pvalue),
-        "myeloma_t414_vs_low_mwu_p": float(mwu_mm_t414.pvalue),
+        "myeloma_t414_all_vs_non_t414_mwu_p": float(mwu_mm_t414.pvalue),
+        "myeloma_t414_fgfr3_high_only_vs_low_incl_lp1_mwu_p": float(mwu_mm_t414_high.pvalue),
         "fgfr3_expr_vs_chronos_alt_spearman": {"n": int(len(alt_all)), "rho": float(rho_alt_expr), "p": float(p_alt_expr)},
+        "fgfr3_expr_vs_chronos_alt_excl_lp1_spearman": {"n": int(len(alt_no_lp1)), "rho": float(rho_alt_nolp1), "p": float(p_alt_nolp1)},
         "fgfr3_expr_vs_chronos_pan_spearman": {"n": int(len(pan_expr)), "rho": float(rho_pan_expr), "p": float(p_pan_expr)},
+        "t414_nsd2_summary": {
+            "n": int(len(mm_t414)),
+            "nsd2_essential_n": int((mm_t414["NSD2_chronos"].dropna() < -0.5).sum()),
+            "nsd2_median_chronos": round(float(mm_t414["NSD2_chronos"].dropna().median()), 4),
+            "nsd2_expr_min": round(float(mm_t414["NSD2_expr"].dropna().min()), 2),
+            "nsd2_expr_max": round(float(mm_t414["NSD2_expr"].dropna().max()), 2),
+        },
         "crbn_vs_vhl_wilcoxon": {
             "pan_n": int(len(pair_pan)),
             "pan_p": float(w_pan.pvalue),

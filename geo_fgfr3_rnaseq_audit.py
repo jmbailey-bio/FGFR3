@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Multi-Cohort Human FGFR3-Altered Urothelial Transcriptomic Re-Analysis
 (7 Peer-Reviewed NCBI GEO Series: 4 Bulk RNA-Seq + 3 Orthogonal Expression Arrays,
-11 Contrasts across FGFR3-TACC3, FGFR3-Y373C, and FGFR3-S249C Models) and Verbatim
-Empirical Concordance Audit of Archived Zero-Shot CellGemma Perturbation Predictions.
+12 Contrasts across 64 Unique Analyzed Profiles spanning FGFR3-TACC3, FGFR3-Y373C,
+and FGFR3-S249C Models) and Verbatim Empirical Concordance Audit of Archived
+Zero-Shot CellGemma Perturbation Predictions.
 """
 
 from __future__ import annotations
@@ -432,12 +433,17 @@ def main() -> None:
 
     de_tables: dict[str, pd.DataFrame] = {}
     cohort_meta: list[dict[str, Any]] = []
+    analyzed_profiles: set[tuple[str, str]] = set()
 
     def reg_cohort(
         cid: str, gse: str, pmid: str, platform: str, category: str, cell_line: str,
         fgfr3_alt: str, perturbation: str, n_ctrl: int, n_trt: int, de_df: pd.DataFrame,
+        used_samples: list[str] | None = None,
     ) -> None:
         de_tables[cid] = de_df
+        if used_samples is not None:
+            for s in used_samples:
+                analyzed_profiles.add((gse, s))
         n_tested = int(len(de_df))
         n_sig = int(((de_df["qvalue"] < 0.05) & (de_df["log2fc"].abs() >= 0.25)).sum())
         n_nom = int(((de_df["pvalue"] < 0.05) & (de_df["log2fc"].abs() >= 0.25)).sum())
@@ -469,10 +475,14 @@ def main() -> None:
     # 1. GSE278672: MGH-U3 (FGFR3 Y373C) WT & COPA-KO Erdafitinib vs DMSO (Bulk RNA-seq FPKM, PMID 40112217)
     s278 = [c for c in df_278.columns if c.startswith(("WT", "KO"))]
     mat_278 = collapse_by_gene(df_278, "gene_name", s278, agg="max_mean")
-    de_278_wt = welch_de_matrix(mat_278, ["WT1_DMSO", "WT2_DMSO", "WT3_DMSO"], ["WT1_Erdafitinib", "WT2_Erdafitinib", "WT3_Erdafitinib"], mode="fpkm")
-    reg_cohort("MGHU3_Erdafitinib_WT", "GSE278672", "40112217", "Bulk RNA-seq (FPKM)", "Acute_FGFR_TKI", "MGH-U3", "FGFR3 Y373C", "Erdafitinib vs DMSO (WT)", 3, 3, de_278_wt)
-    de_278_ko = welch_de_matrix(mat_278, ["KO1_DMSO", "KO2_DMSO", "KO3_DMSO"], ["KO1_Erdafitinib", "KO2_Erdafitinib", "KO3_Erdafitinib"], mode="fpkm")
-    reg_cohort("MGHU3_Erdafitinib_COPAKO", "GSE278672", "40112217", "Bulk RNA-seq (FPKM)", "Acute_FGFR_TKI", "MGH-U3 (COPA-KO)", "FGFR3 Y373C", "Erdafitinib vs DMSO (COPA-KO)", 3, 3, de_278_ko)
+    c278_wt_c = ["WT1_DMSO", "WT2_DMSO", "WT3_DMSO"]
+    c278_wt_t = ["WT1_Erdafitinib", "WT2_Erdafitinib", "WT3_Erdafitinib"]
+    de_278_wt = welch_de_matrix(mat_278, c278_wt_c, c278_wt_t, mode="fpkm")
+    reg_cohort("MGHU3_Erdafitinib_WT", "GSE278672", "40112217", "Bulk RNA-seq (FPKM)", "Acute_FGFR_TKI", "MGH-U3", "FGFR3 Y373C", "Erdafitinib vs DMSO (WT)", 3, 3, de_278_wt, c278_wt_c + c278_wt_t)
+    c278_ko_c = ["KO1_DMSO", "KO2_DMSO", "KO3_DMSO"]
+    c278_ko_t = ["KO1_Erdafitinib", "KO2_Erdafitinib", "KO3_Erdafitinib"]
+    de_278_ko = welch_de_matrix(mat_278, c278_ko_c, c278_ko_t, mode="fpkm")
+    reg_cohort("MGHU3_Erdafitinib_COPAKO", "GSE278672", "40112217", "Bulk RNA-seq (FPKM)", "Acute_FGFR_TKI", "MGH-U3 (COPA-KO)", "FGFR3 Y373C", "Erdafitinib vs DMSO (COPA-KO)", 3, 3, de_278_ko, c278_ko_c + c278_ko_t)
 
     # 2. GSE89127: RT112 (FGFR3-TACC3) BGJ398 Acute, 7-Day Adaptive, and BGJ398+THZ1 Combo (Raw counts -> full-library CPM, PMID 29054992)
     p_891 = ensure_geo("GSE89127_merge.genes.expcounts.results.txt.gz")
@@ -503,12 +513,16 @@ def main() -> None:
             "qvalue": qvals,
         })
 
-    de_891_bgj = welch_from_cpm(mat_891, ["RT112-D1", "RT112-D2", "RT112-D3"], ["RT112-B1", "RT112-B2", "RT112-B4"])
-    reg_cohort("RT112_BGJ398_Acute", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Acute_FGFR_TKI", "RT112", "FGFR3-TACC3", "Infigratinib (BGJ398) Acute vs DMSO", 3, 3, de_891_bgj)
-    de_891_7d = welch_from_cpm(mat_891, ["RT112-D1", "RT112-D2", "RT112-D3"], ["RT112-R1", "RT112-R3", "RT112-R4"])
-    reg_cohort("RT112_BGJ398_7d", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Adaptive_Tolerance", "RT112", "FGFR3-TACC3", "Infigratinib (BGJ398) 7d Adaptive vs DMSO", 3, 3, de_891_7d)
-    de_891_cmb = welch_from_cpm(mat_891, ["RT112-D1", "RT112-D2", "RT112-D3"], ["RT112-C1", "RT112-C2", "RT112-C3"])
-    reg_cohort("RT112_BGJ398_THZ1", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Combo_Repression", "RT112", "FGFR3-TACC3", "Infigratinib + THZ1 vs DMSO", 3, 3, de_891_cmb)
+    d891 = ["RT112-D1", "RT112-D2", "RT112-D3"]
+    b891 = ["RT112-B1", "RT112-B2", "RT112-B4"]
+    r891 = ["RT112-R1", "RT112-R3", "RT112-R4"]
+    c891 = ["RT112-C1", "RT112-C2", "RT112-C3"]
+    de_891_bgj = welch_from_cpm(mat_891, d891, b891)
+    reg_cohort("RT112_BGJ398_Acute", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Acute_FGFR_TKI", "RT112", "FGFR3-TACC3", "Infigratinib (BGJ398) Acute vs DMSO", 3, 3, de_891_bgj, d891 + b891)
+    de_891_7d = welch_from_cpm(mat_891, d891, r891)
+    reg_cohort("RT112_BGJ398_7d", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Adaptive_Tolerance", "RT112", "FGFR3-TACC3", "Infigratinib (BGJ398) 7d Adaptive vs DMSO", 3, 3, de_891_7d, d891 + r891)
+    de_891_cmb = welch_from_cpm(mat_891, d891, c891)
+    reg_cohort("RT112_BGJ398_THZ1", "GSE89127", "29054992", "Bulk RNA-seq (Raw->CPM)", "Combo_Repression", "RT112", "FGFR3-TACC3", "Infigratinib + THZ1 vs DMSO", 3, 3, de_891_cmb, d891 + c891)
 
     # 3. GSE92651: RT112 5 uM BGJ398-Resistant vs Control (Bulk RNA-seq Cuffdiff, PMID 28255027)
     p_926 = ensure_geo("GSE92651_RT112_Control_RT112_Resistant_5uM_BGJ_CDT_differential_gene_exp.diff.gz")
@@ -529,7 +543,7 @@ def main() -> None:
         "pvalue": df_926["pvalue"].values,
         "qvalue": df_926["qvalue"].values,
     })
-    reg_cohort("RT112_BGJ398_Resistant", "GSE92651", "28255027", "Bulk RNA-seq (Cuffdiff)", "Acquired_Resistance", "RT112", "FGFR3-TACC3", "5 uM Infigratinib-Resistant vs Parental", 1, 1, de_926)
+    reg_cohort("RT112_BGJ398_Resistant", "GSE92651", "28255027", "Bulk RNA-seq (Cuffdiff)", "Acquired_Resistance", "RT112", "FGFR3-TACC3", "5 uM Infigratinib-Resistant vs Parental", 1, 1, de_926, ["RT112_Control_Cuffdiff", "RT112_Resistant_5uM_BGJ_Cuffdiff"])
 
     # 4. GSE157089: UM-UC-1 exogenous FGFR3-S249C vs FGFR3-WT (Raw counts -> full-library CPM, PMID 32989154)
     c157_ctrl = ["WTFGFR3_EV_Rep1_quant.sf", "WTFGFR3_EV_Rep2_quant.sf", "WTFGFR3_EV_Rep3_quant.sf"]
@@ -539,7 +553,7 @@ def main() -> None:
     cpm_157["gene"] = df_157["GeneName"].astype(str).map(canonicalize_symbol)
     mat_157 = collapse_by_gene(cpm_157, "gene", c157_ctrl + c157_trt, agg="sum")
     de_157 = welch_from_cpm(mat_157, c157_ctrl, c157_trt)
-    reg_cohort("UMUC1_FGFR3_S249C_GoF", "GSE157089", "32989154", "Bulk RNA-seq (Raw->CPM)", "Gain_of_Function_Mirror", "UM-UC-1", "Exogenous FGFR3 S249C", "FGFR3 S249C vs FGFR3 WT (Mirror Control)", 3, 3, de_157)
+    reg_cohort("UMUC1_FGFR3_S249C_GoF", "GSE157089", "32989154", "Bulk RNA-seq (Raw->CPM)", "Gain_of_Function_Mirror", "UM-UC-1", "Exogenous FGFR3 S249C", "FGFR3 S249C vs FGFR3 WT (Mirror Control)", 3, 3, de_157, c157_ctrl + c157_trt)
 
     # 5. GSE125547: UM-UC-14 (FGFR3 S249C UTUC) siFGFR3 40h vs Lipofectamine (GPL22321 Brainarray Entrez, PMID 30975452)
     t125, m125 = parse_series_matrix("GSE125547_series_matrix.txt.gz")
@@ -549,7 +563,7 @@ def main() -> None:
     ctrl_125 = [c for c in t125 if "lipo" in c.lower()]
     trt_125 = [c for c in t125 if "sifgfr3" in c.lower()]
     de_125 = welch_de_matrix(mat_125, ctrl_125, trt_125, mode="log2_array")
-    reg_cohort("UMUC14_siFGFR3_40h", "GSE125547", "30975452", "Affymetrix U133+2 (Brainarray)", "Genetic_Knockdown", "UM-UC-14", "FGFR3 S249C", "FGFR3 siRNA (40h) vs Control", len(ctrl_125), len(trt_125), de_125)
+    reg_cohort("UMUC14_siFGFR3_40h", "GSE125547", "30975452", "Affymetrix U133+2 (Brainarray)", "Genetic_Knockdown", "UM-UC-14", "FGFR3 S249C", "FGFR3 siRNA (40h) vs Control", len(ctrl_125), len(trt_125), de_125, ctrl_125 + trt_125)
 
     # 6. GSE84732: RT112 (FGFR3-TACC3) siFGFR3 40h vs Lipofectamine (GPL19109 Brainarray Entrez, PMID 29463565)
     t847, m847 = parse_series_matrix("GSE84732_series_matrix.txt.gz")
@@ -559,37 +573,33 @@ def main() -> None:
     ctrl_847 = [c for c in t847 if "lipo" in c.lower()]
     trt_847 = [c for c in t847 if "sifgfr3" in c.lower()]
     de_847 = welch_de_matrix(mat_847, ctrl_847, trt_847, mode="log2_array")
-    reg_cohort("RT112_siFGFR3_40h", "GSE84732", "29463565", "Affymetrix U133+2 (Brainarray)", "Genetic_Knockdown", "RT112", "FGFR3-TACC3", "FGFR3 siRNA (40h) vs Control", len(ctrl_847), len(trt_847), de_847)
+    reg_cohort("RT112_siFGFR3_40h", "GSE84732", "29463565", "Affymetrix U133+2 (Brainarray)", "Genetic_Knockdown", "RT112", "FGFR3-TACC3", "FGFR3 siRNA (40h) vs Control", len(ctrl_847), len(trt_847), de_847, ctrl_847 + trt_847)
 
     # 7. GSE201395: RT112 Acute 24h PD173074 + RT112/RT4 PD173074-Resistant Clones (HTA 2.0 GPL17586, PMID 36385700)
     t201, m201 = parse_series_matrix("GSE201395_series_matrix.txt.gz")
     m201["gene"] = m201.index.map(gpl17586_map)
     m201 = m201.dropna(subset=["gene"])
     mat_201 = collapse_by_gene(m201, "gene", t201, agg="max_mean")
-    de_201_ac = welch_de_matrix(
-        mat_201,
-        ["RT112 parental no PD (1)", "RT112 parental no PD (2)", "RT112 parental no PD (3)"],
-        ["RT112 parental PD (1)", "RT112 parental PD (2)", "RT112 parental PD (3)"],
-        mode="log2_array",
-    )
-    reg_cohort("RT112_PD173074_24h", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acute_FGFR_TKI", "RT112", "FGFR3-TACC3", "PD173074 (24h) vs Untreated", 3, 3, de_201_ac)
+    rt112_par = ["RT112 parental no PD (1)", "RT112 parental no PD (2)", "RT112 parental no PD (3)"]
+    rt112_pd = ["RT112 parental PD (1)", "RT112 parental PD (2)", "RT112 parental PD (3)"]
+    de_201_ac = welch_de_matrix(mat_201, rt112_par, rt112_pd, mode="log2_array")
+    reg_cohort("RT112_PD173074_24h", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acute_FGFR_TKI", "RT112", "FGFR3-TACC3", "PD173074 (24h) vs Untreated", 3, 3, de_201_ac, rt112_par + rt112_pd)
 
     rt112_res_cols = [c for c in t201 if re.match(r"RT112 R[123] no PD", c)]
-    de_201_r112 = welch_de_matrix(
-        mat_201,
-        ["RT112 parental no PD (1)", "RT112 parental no PD (2)", "RT112 parental no PD (3)"],
-        rt112_res_cols,
-        mode="log2_array",
-    )
-    reg_cohort("RT112_PD173074_ResClones", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acquired_Resistance", "RT112 (R1-R3)", "FGFR3-TACC3", "PD173074-Resistant Clones vs Parental", 3, len(rt112_res_cols), de_201_r112)
+    de_201_r112 = welch_de_matrix(mat_201, rt112_par, rt112_res_cols, mode="log2_array")
+    reg_cohort("RT112_PD173074_ResClones", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acquired_Resistance", "RT112 (R1-R3)", "FGFR3-TACC3", "PD173074-Resistant Clones vs Parental", 3, len(rt112_res_cols), de_201_r112, rt112_par + rt112_res_cols)
 
-    de_201_rt4 = welch_de_matrix(
-        mat_201,
-        ["RT4 parental no PD (1)", "RT4 parental no PD (2)", "RT4 parental no PD (3)"],
-        ["RT4 R1 no PD (1)", "RT4 R1 no PD (2)", "RT4 R1 no PD (3)"],
-        mode="log2_array",
-    )
-    reg_cohort("RT4_PD173074_ResClone", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acquired_Resistance", "RT4 (R1)", "FGFR3-TACC3", "PD173074-Resistant Clone vs Parental", 3, 3, de_201_rt4)
+    rt4_par = ["RT4 parental no PD (1)", "RT4 parental no PD (2)", "RT4 parental no PD (3)"]
+    rt4_res = ["RT4 R1 no PD (1)", "RT4 R1 no PD (2)", "RT4 R1 no PD (3)"]
+    de_201_rt4 = welch_de_matrix(mat_201, rt4_par, rt4_res, mode="log2_array")
+    reg_cohort("RT4_PD173074_ResClone", "GSE201395", "36385700", "Affymetrix HTA 2.0 (GPL17586)", "Acquired_Resistance", "RT4 (R1)", "FGFR3-TACC3", "PD173074-Resistant Clone vs Parental", 3, 3, de_201_rt4, rt4_par + rt4_res)
+
+    # Assert exact sample count parity (12 contrasts, 64 unique analyzed profiles; 73 arm-slots with 9 shared-control reuses)
+    assert len(cohort_meta) == 12, f"Expected 12 contrasts, got {len(cohort_meta)}"
+    assert len(analyzed_profiles) == 64, f"Expected 64 unique analyzed profiles, got {len(analyzed_profiles)}"
+    arm_slot_sum = sum(cm["n_ctrl"] + cm["n_trt"] for cm in cohort_meta)
+    assert arm_slot_sum == 73, f"Expected 73 contrast arm-slots, got {arm_slot_sum}"
+    print(f"Verified GEO parity: {len(cohort_meta)} contrasts, {len(analyzed_profiles)} unique analyzed profiles ({arm_slot_sum} arm-slots across 7 GEO series)")
 
     # Save cohort metadata CSV
     meta_df = pd.DataFrame(cohort_meta)

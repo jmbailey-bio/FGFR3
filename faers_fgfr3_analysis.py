@@ -93,12 +93,15 @@ COMED_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
-# Strictly Mutually Disjoint Indication Strata (zero overlap!)
+# Strictly Mutually Disjoint Cancer-Only Indication Strata (zero overlap; excludes non-malignant/procedure/generic hepatobiliary terms!)
 UROTHELIAL_INCLUDE_RE = re.compile(
-    r"(UROTHELIAL|BLADDER CANCER|BLADDER CARCINOMA|BLADDER NEOPLASM|TRANSITIONAL CELL CARCINOMA|"
-    r"CARCINOMA OF BLADDER|URETERIC CANCER|URETER CANCER|RENAL PELVIS|URETHRAL CANCER|"
+    r"(UROTHELIAL (CARCINOMA|CANCER|NEOPLASM|TUMOUR|TUMOR|MALIGNANCY)|"
+    r"\bBLADDER CANCER|\bBLADDER CARCINOMA|\bBLADDER NEOPLASM|"
+    r"\bBLADDER TRANSITIONAL CELL|TRANSITIONAL CELL CARCINOMA|TRANSITIONAL CELL CANCER|"
+    r"CARCINOMA OF BLADDER|MALIGNANT NEOPLASM OF (BLADDER|URINARY BLADDER|RENAL PELVIS|URETER|URETHRA)|"
+    r"URETERIC CANCER|URETER CANCER|URETHRAL CANCER|RENAL PELVIS CANCER|RENAL PELVIS CARCINOMA|"
     r"UPPER TRACT UROTHELIAL|MUSCLE INVASIVE BLADDER|NON-MUSCLE INVASIVE BLADDER|"
-    r"METASTATIC BLADDER|URINARY BLADDER)"
+    r"METASTATIC BLADDER|URINARY BLADDER (CANCER|CARCINOMA|NEOPLASM|TUMOUR|TUMOR))"
 )
 UROTHELIAL_EXCLUDE_RE = re.compile(
     r"(CHOLANGIOCARCINOMA|BILE DUCT|BILIARY|GALLBLADDER|HEPATOCELLULAR|LIVER CANCER|"
@@ -107,20 +110,27 @@ UROTHELIAL_EXCLUDE_RE = re.compile(
     r"GASTRIC CANCER|PANCREATIC|MELANOMA|OVARIAN|ENDOMETRIAL|CERVICAL CANCER|THYROID CANCER|"
     r"LEUKAEMIA|LEUKEMIA|LYMPHOMA|MYELOMA|GLIOBLASTOMA|GLIOMA|SARCOMA|MESOTHELIOMA|"
     r"HEAD AND NECK|BENIGN|CYSTITIS|OVERACTIVE BLADDER|BLADDER PAIN|URINARY INCONTINENCE|"
-    r"NEUROGENIC BLADDER|BLADDER OUTLET|INTERSTITIAL CYSTITIS)"
+    r"NEUROGENIC BLADDER|BLADDER OUTLET|INTERSTITIAL CYSTITIS|TOXICITY ATTENUATION|"
+    r"HAEMORRHAGE|HEMORRHAGE|SUSPENSION|ATONIC|HYPOTONIC|RUPTURE|POLYP|PROLAPSE|DIVERTICULUM|"
+    r"CALCULUS|FISTULA|ATROPHY|ABSCESS|VARICES|OPERATION|PROCEDURE|METASTASES TO (BLADDER|URINARY BLADDER))"
 )
 
 BILIARY_INCLUDE_RE = re.compile(
-    r"(CHOLANGIOCARCINOMA|BILE DUCT CANCER|BILE DUCT CARCINOMA|BILIARY TRACT|"
-    r"BILIARY CANCER|GALLBLADDER CANCER|GALLBLADDER CARCINOMA|AMPULLARY|KLATSKIN)"
+    r"(CHOLANGIOCARCINOMA|BILE DUCT (CANCER|CARCINOMA|NEOPLASM|ADENOCARCINOMA)|"
+    r"BILIARY TRACT (CANCER|CARCINOMA|NEOPLASM|ADENOCARCINOMA|MALIGNANCY)|"
+    r"\bBILIARY (CANCER|CARCINOMA|NEOPLASM|ADENOCARCINOMA)|"
+    r"GALLBLADDER (CANCER|CARCINOMA|NEOPLASM|ADENOCARCINOMA)|"
+    r"AMPULLARY (CANCER|CARCINOMA|ADENOCARCINOMA|NEOPLASM)|KLATSKIN)"
 )
 BILIARY_EXCLUDE_RE = re.compile(
     r"(UROTHELIAL|BLADDER CANCER|BLADDER CARCINOMA|TRANSITIONAL CELL|"
-    r"HEPATOCELLULAR|NON[- ]?SMALL CELL LUNG|LUNG CANCER|\bNSCLC\b|\bSCLC\b|"
+    r"HEPATOCELLULAR|HEPATOBILIARY|NON[- ]?SMALL CELL LUNG|LUNG CANCER|\bNSCLC\b|\bSCLC\b|"
     r"RENAL CELL|PROSTATE CANCER|BREAST CANCER|COLORECTAL|COLON CANCER|RECTAL CANCER|"
     r"GASTRIC CANCER|PANCREATIC|MELANOMA|OVARIAN|ENDOMETRIAL|THYROID CANCER|"
     r"LEUKAEMIA|LEUKEMIA|LYMPHOMA|MYELOMA|GLIOBLASTOMA|SARCOMA|BENIGN|"
-    r"CHOLECYSTITIS|CHOLELITHIASIS|CHOLANGITIS|PRIMARY BILIARY)"
+    r"CHOLECYSTITIS|CHOLELITHIASIS|CHOLANGITIS|PRIMARY BILIARY|"
+    r"BILIARY TRACT (DISORDER|INFECTION|OPERATION|DILATION|PROCEDURE|OBSTRUCTION|STENOSIS|INJURY)|"
+    r"METASTASES TO BILIARY|POLYP|CHOLESTASIS|BILE DUCT (STONE|OBSTRUCTION|STENOSIS|INJURY|DILATION))"
 )
 
 # Mechanistically defined MedDRA Preferred Term (PT) clusters
@@ -198,6 +208,13 @@ AE_CLUSTERS: dict[str, set[str]] = {
         "PERIPHERAL SENSORY NEUROPATHY", "NEUROPATHY PERIPHERAL", "PERIPHERAL MOTOR NEUROPATHY",
         "POLYNEUROPATHY", "PARAESTHESIA", "HYPERGLYCAEMIA", "DIABETIC KETOACIDOSIS",
         "BLOOD GLUCOSE INCREASED",
+    },
+    "peripheral_neuropathy_only": {
+        "PERIPHERAL SENSORY NEUROPATHY", "NEUROPATHY PERIPHERAL", "PERIPHERAL MOTOR NEUROPATHY",
+        "POLYNEUROPATHY", "PARAESTHESIA",
+    },
+    "hyperglycemia_dka_only": {
+        "HYPERGLYCAEMIA", "DIABETIC KETOACIDOSIS", "BLOOD GLUCOSE INCREASED",
     },
     "ild_pneumonitis": {
         "INTERSTITIAL LUNG DISEASE", "PNEUMONITIS", "PULMONARY FIBROSIS",
@@ -482,15 +499,21 @@ def main() -> None:
                         cty_v = parts[idx_cty].strip().upper() if (idx_cty >= 0 and len(parts) > idx_cty) else ""
                         latest_case[cid] = (ver, fdt, pid, qi, yr_q, age_v, sex_v, cty_v)
 
+    n_before_delet = len(latest_case)
+    n_delet_matched = 0
     for cid in deleted_cases:
-        latest_case.pop(cid, None)
+        if latest_case.pop(cid, None) is not None:
+            n_delet_matched += 1
 
     valid_pids: dict[int, tuple[int, int, float | None, str, str]] = {}
     for cid, (ver, fdt, pid, qi, yr_q, age_v, sex_v, cty_v) in latest_case.items():
         valid_pids[pid] = (qi, yr_q, age_v, sex_v, cty_v)
 
     n_global = len(valid_pids)
-    print(f"Pass 1 complete: {n_global:,} unique deduplicated cases ({len(deleted_cases):,} FDA-deleted purged)")
+    print(
+        f"Pass 1 complete: {n_global:,} unique deduplicated cases "
+        f"({n_delet_matched:,} matched cases purged from {len(deleted_cases):,} FDA DELET IDs; pre-purge {n_before_delet:,})"
+    )
     del latest_case
 
     # PASS 2: Stream DRUG, INDI, REAC, OUTC, THER per quarter for valid_pids only!
@@ -532,6 +555,10 @@ def main() -> None:
         for pt in pts:
             pt_to_clusters[pt].append(cname)
 
+    # Audit ROLE_COD == 'DN' (Drug Not Administered) rows excluded across all scanned & valid deduplicated rows
+    dn_rows_all_scanned = 0
+    dn_rows_valid_excluded = 0
+
     for qi, zp in enumerate(zips):
         with zipfile.ZipFile(zp) as zf:
             # 1) DRUG table
@@ -554,6 +581,9 @@ def main() -> None:
                         parts = raw.decode("utf-8", errors="ignore").rstrip("\r\n").split("$")
                         if len(parts) <= max_i:
                             continue
+                        role = parts[i_role].strip().upper()
+                        if role == "DN":
+                            dn_rows_all_scanned += 1
                         try:
                             pid = int(parts[i_pid])
                         except ValueError:
@@ -561,7 +591,10 @@ def main() -> None:
                         vinfo = valid_pids.get(pid)
                         if vinfo is None or vinfo[0] != qi:
                             continue
-                        role = parts[i_role].strip().upper()
+                        # Strictly exclude FDA ROLE_COD == 'DN' (Drug Not Administered) from focal & comedication matching!
+                        if role == "DN":
+                            dn_rows_valid_excluded += 1
+                            continue
                         seq = parts[i_seq].strip()
                         dn_txt = parts[i_dn].upper()
                         if i_ai >= 0 and parts[i_ai]:
@@ -1024,12 +1057,16 @@ def main() -> None:
     # 6. Fetch & verify verbatim 2025-2026 NIH DailyMed SPL XML labels
     label_df = fetch_dailymed_labels()
 
-    # Save audit metadata JSON (INDI_DRUG_SEQ linkage, competing cancer counts, THER summary)
+    # Save audit metadata JSON (INDI_DRUG_SEQ linkage, competing cancer counts, DELET/DN purge, THER summary)
     audit_meta = {
         "quarters": f"{QUARTERS[0]}-{QUARTERS[-1]}",
         "n_quarters": len(QUARTERS),
+        "n_global_pre_delet": n_before_delet,
         "n_global_dedup": n_global,
-        "n_fda_deleted_purged": len(deleted_cases),
+        "n_fda_delet_ids_total": len(deleted_cases),
+        "n_fda_delet_matched_purged": n_delet_matched,
+        "dn_role_rows_all_scanned_excluded": dn_rows_all_scanned,
+        "dn_role_rows_valid_cases_excluded": dn_rows_valid_excluded,
         "n_urothelial_bladder_only": n_uro,
         "n_cholangiocarcinoma_biliary_only": n_bil,
         "strata_overlap": len(uro_cases & biliary_cases),
