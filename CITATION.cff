@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this study, data, or reproducible code, please cite it as below."
+type: software
+title: "5'-Kinase Functional Genomics, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Isoform-Selective PROTAC Design Hypotheses for Oncogenic FGFR3"
+authors:
+  - family-names: "Bailey"
+    given-names: "Jacob M."
+    orcid: "https://orcid.org/0009-0000-6433-5772"
+    affiliation: "Independent Researcher"
+date-released: "2026-12-07"
+version: "1.0.0"
+repository-code: "https://github.com/jmbailey-bio/FGFR3"
+license: "CC-BY-4.0"
+keywords:
+  - FGFR3
+  - erdafitinib
+  - dabogratinib
+  - TYRA-300
+  - vepugratinib
+  - LOXO-435
+  - urothelial carcinoma
+  - multiple myeloma
+  - DepMap
+  - FAERS
+  - pharmacovigilance
+  - PROTAC
+  - structural biology

@@ -1,0 +1,14 @@
+library,construct_type,sgrna_seq,chrom,position_grch38,strand,used_by_chronos,exon_fgfr3_iiic,exon_fgfr3_iiib,protein_region,bp_relative_to_ex17_breakpoint,cuts_retained_fgfr3_tacc3,cuts_urothelial_iiib,cuts_mesenchymal_iiic
+Avana,Single-guide,GCAGTTGGTCTTCGGCAGCG,chr4,1799301,+,True,Exon 3,Exon 3,Ig-I / Acid box / Ig-II (ECD),-7633,True,True,True
+Avana,Single-guide,CTTACTGGACACGGCCCGAG,chr4,1801389,+,True,Exon 5,Exon 5,Ig-I / Acid box / Ig-II (ECD),-5545,True,True,True
+Avana,Single-guide,AAGAACGGCAGGGAGTTCCG,chr4,1801505,+,True,Exon 5,Exon 5,Ig-I / Acid box / Ig-II (ECD),-5429,True,True,True
+Avana,Single-guide,GCTGCCGGCCAACCAGACGG,chr4,1801885,+,True,Exon 7,Exon 7,Ig-II/IIIa (ECD),-5049,True,True,True
+Humagne,Dual-guide Set C (g1),GCGGCGAGCACCGCATTGGAGGC,chr4,1801525,+,True,Exon 5,Exon 5,Ig-I / Acid box / Ig-II (ECD),-5409,True,True,True
+Humagne,Dual-guide Set C (g2),GGTGGTGTTAGCGCCCGCCGTCT,chr4,1803694,-,True,Exon 8,Intronic/Absent,Ig-III (ECD; Exon 8c IIIc-specific),-3240,True,False,True
+Humagne,Dual-guide Set D (g2),CCTGTCGCTTGAGCGGGAAGCGG,chr4,1804503,-,True,Exon 9,Exon 9,Transmembrane / Juxtamembrane,-2431,True,True,True
+Humagne,Dual-guide Set D (g1),ACGGCTACGGTGACAGGCTTGGC,chr4,1805444,-,True,Exon 11,Exon 11,Tyrosine Kinase Domain (TKD),-1490,True,True,True
+KY,Single-guide,TGGGACCACCCCCGGGCGG,chr4,1799333,-,True,Exon 3,Exon 3,Ig-I / Acid box / Ig-II (ECD),-7601,True,True,True
+KY,Single-guide,TCGGGAGATGACGAAGACG,chr4,1799773,+,True,Exon 4,Exon 4,Ig-I / Acid box / Ig-II (ECD),-7161,True,True,True
+KY,Single-guide,TCCAATGCGGTGCTCGCCG,chr4,1801511,-,True,Exon 5,Exon 5,Ig-I / Acid box / Ig-II (ECD),-5423,True,True,True
+KY,Single-guide,TAACGTAGGGTGTGCCGTC,chr4,1801998,-,True,Exon 7,Exon 7,Ig-II/IIIa (ECD),-4936,True,True,True
+KY,Single-guide,TACGTTACCGTGCTCAAGG,chr4,1802023,+,True,Exon 7,Exon 7,Ig-II/IIIa (ECD),-4911,True,True,True

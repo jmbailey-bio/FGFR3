@@ -1,0 +1,14 @@
+stratum,n_models,n_unique_donors,fgfr3_median_chronos,fgfr3_iqr_chronos,fgfr3_essential_n,fgfr3_essential_pct,fgfr3_median_expr,frs2_essential_pct,crbn_essential_pct,vhl_essential_pct_2d_normoxia,crbn_median_chronos,vhl_median_chronos
+Pan_Cancer_All_Models,1361,1310,0.0391,0.1773,10,0.73,1.623,4.48,0.15,75.39,0.0585,-0.7685
+Pan_Cancer_Donor_Dedup,1310,1310,0.034,0.1721,9,0.69,1.62,4.66,0.15,75.27,0.059,-0.7686
+FGFR3_Altered_All_Models,18,17,-0.3823,0.885,7,38.89,5.886,16.67,0.0,72.22,-0.0022,-0.7524
+FGFR3_Altered_Donor_Dedup,17,17,-0.3241,0.8753,6,35.29,5.402,17.65,0.0,70.59,0.0244,-0.7151
+FGFR3_5prime_Fusion_All,6,5,-0.5041,0.4997,3,50.0,7.165,16.67,0.0,66.67,0.0877,-0.7684
+FGFR3_5prime_Fusion_Dedup,5,5,-0.4405,0.3205,2,40.0,7.134,20.0,0.0,60.0,0.1171,-0.6277
+Urothelial_All,34,31,-0.0084,0.1367,3,8.82,1.757,5.88,0.0,82.35,0.0497,-0.9285
+Urothelial_FGFR3_Altered,9,8,-0.2473,0.8739,3,33.33,4.378,11.11,0.0,77.78,-0.0402,-0.9338
+Urothelial_FGFR3_Altered_Dedup,8,8,-0.129,0.506,2,25.0,3.738,12.5,0.0,75.0,-0.0345,-1.1085
+Urothelial_FGFR3_WT,25,23,0.0134,0.1392,0,0.0,1.438,4.0,0.0,84.0,0.0709,-0.9116
+Myeloma_All,19,19,0.0056,0.2903,3,15.79,0.295,10.53,0.0,68.42,0.0273,-0.6249
+Myeloma_t414_FGFR3_High,5,5,-0.8509,0.6573,3,60.0,8.427,40.0,0.0,80.0,-0.1197,-0.6693
+Myeloma_FGFR3_Low,14,14,0.0208,0.0884,0,0.0,0.154,0.0,0.0,64.29,0.0728,-0.6178

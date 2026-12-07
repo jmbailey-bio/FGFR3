@@ -1,0 +1,9 @@
+pdb,lig_ccd,scaffold,anchor_atom,outward_atom,replaces_group,anchor_sasa_a2,outward_sasa_a2,bond_vs_centroid_angle_deg,bond_clear_2a,bond_clear_4a,bond_clear_6a_mono,bond_clear_6a_asm1,cent_clear_2a,cent_clear_4a,cent_clear_6a_mono,cent_clear_6a_asm1
+9CD7,A1AV2,Dabogratinib (TYRA-300),N6,S1,Methylsulfonyl (-SO2Me) on spiro-azetidine,3.42,0.0,16.0,6.16,7.26,8.1,8.1,6.52,7.67,8.64,8.64
+9VMB,A1ESX,Compound 10t (2026 FGFR3-sel.),N8,C21,Morpholine tail (converted to piperazine),4.1,9.81,101.5,3.29,3.35,3.48,3.48,5.54,7.14,8.71,8.71
+12WW,A1DC5,"Vepugratinib (LOXO-435, C23-C22)",C18,C23,Lateral piperidine C3 face (avoids P-loop),3.77,27.17,55.7,5.28,4.92,5.34,5.34,4.27,3.6,3.42,3.42
+12WW,A1DC5,"Vepugratinib (LOXO-435, N7-CN)",N7,C21,Linear N-carbonitrile vector (tight P-loop),0.0,6.79,33.4,1.36,1.08,1.95,1.95,1.77,1.08,2.33,2.33
+5EW8,5SF,Erdafitinib (Pyrazole N5),N5,C16,N-methyl on solvent-exposed pyrazole,0.0,46.04,41.5,4.23,4.5,5.15,5.15,4.55,5.37,6.71,6.71
+5EW8,5SF,Erdafitinib (Amine N),N,C1,Isopropyl tail on ethylenediamine (tight),8.2,11.32,55.6,2.58,1.42,1.68,1.68,3.13,3.04,2.9,2.9
+3TT0,07J,Infigratinib (DGY-09-192 site),N34,C35,N-ethyl on piperazine (published DGY-09-192),0.0,27.93,16.1,5.21,6.54,5.38,5.38,5.15,5.94,4.2,4.2
+8UDV,WIQ,Compound 17 (V555M),C22,O3,Methoxymethyl on pyrrolidine,10.57,0.0,51.5,2.62,2.01,0.76,0.76,2.8,2.16,2.89,2.89

@@ -1,0 +1,13 @@
+contrast_id,gse,pmid,platform,category,cell_line,fgfr3_alteration,perturbation,n_ctrl,n_trt,n_genes_tested,n_global_fdr05_degs,n_nominal_p05_degs,dusp6_log2fc,etv5_log2fc,erbb3_log2fc
+MGHU3_Erdafitinib_WT,GSE278672,40112217,Bulk RNA-seq (FPKM),Acute_FGFR_TKI,MGH-U3,FGFR3 Y373C,Erdafitinib vs DMSO (WT),3,3,14672,932,4201,2.686,0.868,
+MGHU3_Erdafitinib_COPAKO,GSE278672,40112217,Bulk RNA-seq (FPKM),Acute_FGFR_TKI,MGH-U3 (COPA-KO),FGFR3 Y373C,Erdafitinib vs DMSO (COPA-KO),3,3,14277,0,2196,1.133,-0.034,
+RT112_BGJ398_Acute,GSE89127,29054992,Bulk RNA-seq (Raw->CPM),Acute_FGFR_TKI,RT112,FGFR3-TACC3,Infigratinib (BGJ398) Acute vs DMSO,3,3,13807,7418,8223,-3.389,-5.59,1.446
+RT112_BGJ398_7d,GSE89127,29054992,Bulk RNA-seq (Raw->CPM),Adaptive_Tolerance,RT112,FGFR3-TACC3,Infigratinib (BGJ398) 7d Adaptive vs DMSO,3,3,13969,8786,9255,-3.765,-5.361,1.697
+RT112_BGJ398_THZ1,GSE89127,29054992,Bulk RNA-seq (Raw->CPM),Combo_Repression,RT112,FGFR3-TACC3,Infigratinib + THZ1 vs DMSO,3,3,13698,6775,7565,-2.391,-2.532,0.58
+RT112_BGJ398_Resistant,GSE92651,28255027,Bulk RNA-seq (Cuffdiff),Acquired_Resistance,RT112,FGFR3-TACC3,5 uM Infigratinib-Resistant vs Parental,1,1,13054,62,549,-4.09,-0.932,-0.154
+UMUC1_FGFR3_S249C_GoF,GSE157089,32989154,Bulk RNA-seq (Raw->CPM),Gain_of_Function_Mirror,UM-UC-1,Exogenous FGFR3 S249C,FGFR3 S249C vs FGFR3 WT (Mirror Control),3,3,13518,12,1235,0.275,0.377,-0.35
+UMUC14_siFGFR3_40h,GSE125547,30975452,Affymetrix U133+2 (Brainarray),Genetic_Knockdown,UM-UC-14,FGFR3 S249C,FGFR3 siRNA (40h) vs Control,3,3,19278,390,4718,-2.438,-2.132,1.229
+RT112_siFGFR3_40h,GSE84732,29463565,Affymetrix U133+2 (Brainarray),Genetic_Knockdown,RT112,FGFR3-TACC3,FGFR3 siRNA (40h) vs Control,3,2,18251,340,3029,-3.926,-1.522,1.54
+RT112_PD173074_24h,GSE201395,36385700,Affymetrix HTA 2.0 (GPL17586),Acute_FGFR_TKI,RT112,FGFR3-TACC3,PD173074 (24h) vs Untreated,3,3,30905,3635,8681,-6.05,-1.25,2.027
+RT112_PD173074_ResClones,GSE201395,36385700,Affymetrix HTA 2.0 (GPL17586),Acquired_Resistance,RT112 (R1-R3),FGFR3-TACC3,PD173074-Resistant Clones vs Parental,3,9,30905,1931,4997,-1.093,-0.437,-0.792
+RT4_PD173074_ResClone,GSE201395,36385700,Affymetrix HTA 2.0 (GPL17586),Acquired_Resistance,RT4 (R1),FGFR3-TACC3,PD173074-Resistant Clone vs Parental,3,3,30905,3,2827,-0.897,-0.17,-0.903

@@ -1,0 +1,15 @@
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+*.cif
+*.cif.gz
+*.zip
+*.tar.gz
+*.tsv.gz
+*.txt.gz
+*.xls.gz
+*.xlsx
+*.xml
+PI_Outreach_Email_Draft.md
+.DS_Store
