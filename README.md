@@ -4,7 +4,7 @@ Not yet passed internal AI review.
 
 **Preprint DOI:** [10.5281/zenodo.24932101](https://doi.org/10.5281/zenodo.24932101)
 
-[![Verified Reproducible](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml)
+[![Source and artifact checks](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml)
 
 **Author:** Jacob M. Bailey (Independent Researcher)  
 **ORCID:** [0009-0000-6433-5772](https://orcid.org/0009-0000-6433-5772)  
@@ -79,6 +79,6 @@ python3 build_pdf.py
 
 ## Citation
 
-If you use these analyses, tables, or reproducible scripts, please cite this repository via [`CITATION.cff`](CITATION.cff):
+If you use these analyses, tables, or scripts, please cite this repository via [`CITATION.cff`](CITATION.cff):
 
 > Bailey JM. 5'-Kinase Functional Genomics, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Isoform-Selective PROTAC Design Hypotheses for Oncogenic *FGFR3*. 2026. Repository: https://github.com/jmbailey-bio/FGFR3
