@@ -1,5 +1,7 @@
 # 5'-Kinase Functional Genomics, Multi-Cohort Transcriptomics, Indication-Stratified Pharmacovigilance, and Structure-Guided Isoform-Selective PROTAC Design Hypotheses for Oncogenic *FGFR3*
 
+Not yet passed internal AI review.
+
 **Preprint DOI:** [10.5281/zenodo.24932101](https://doi.org/10.5281/zenodo.24932101)
 
 [![Verified Reproducible](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/FGFR3/actions/workflows/verify.yml)
